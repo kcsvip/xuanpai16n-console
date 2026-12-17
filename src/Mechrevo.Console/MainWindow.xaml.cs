@@ -76,10 +76,30 @@ public sealed partial class MainWindow : Window
     private POINT _resizeStartCursor;
     private RectInt32 _resizeStartBounds;
 
+    private void ApplyBrandLogo()
+    {
+        try
+        {
+            string logoPath = Path.Combine(AppContext.BaseDirectory, "Assets", "app.png");
+            if (!File.Exists(logoPath))
+            {
+                return;
+            }
+
+            TitleBrandLogo.Source = new Microsoft.UI.Xaml.Media.Imaging.BitmapImage(new Uri(logoPath));
+            TitleBrandLogoHost.Visibility = Visibility.Visible;
+        }
+        catch (Exception ex)
+        {
+            Debug.WriteLine($"[BrandLogo] load failed: {ex.GetType().Name}");
+        }
+    }
+
     public MainWindow()
     {
         InitializeComponent();
         ConfigureFramelessWindow();
+        ApplyBrandLogo();
         ApplyCachedModelNameHint();
 
         ViewModel = new MainViewModel(DispatcherQueue);

@@ -459,6 +459,11 @@ public sealed class NativeUefiTransport : IUefiTransport
     public UefiReadResult TryReadVariableByGuid(string name, string guid, out byte[] rawBytes)
     {
         rawBytes = Array.Empty<byte>();
+        if (!NativeBridgeAvailability.UefiBridgeAvailable)
+        {
+            return TryReadVariableByGuidManaged(name, out rawBytes);
+        }
+
         uint lastError = 0;
         int lastBufSize = 0;
         foreach (int size in AdaptiveBufferSizes)
@@ -495,6 +500,36 @@ public sealed class NativeUefiTransport : IUefiTransport
                 return new UefiReadResult(false, readLen, err, ClassifyWin32Error(err), size, name);
             }
         }
+        return new UefiReadResult(false, 0, lastError, ClassifyWin32Error(lastError), lastBufSize, name);
+    }
+
+    private UefiReadResult TryReadVariableByGuidManaged(string name, out byte[] rawBytes)
+    {
+        rawBytes = Array.Empty<byte>();
+        uint lastError = 0;
+        int lastBufSize = 0;
+        foreach (int size in AdaptiveBufferSizes)
+        {
+            lastBufSize = size;
+            if (ManagedUefiBridge.TryRead(name, size, out byte[] data, out uint err) && data.Length > 0)
+            {
+                rawBytes = data;
+                RuntimeDiagnosticLog.Write(
+                    "UEFI",
+                    $"Managed path read {name} bytes={data.Length} buffer={size} (native bridge unavailable)");
+                return new UefiReadResult(true, data.Length, 0, UefiFailureKind.None, size, name);
+            }
+
+            lastError = err;
+            if (err != 122)
+            {
+                break;
+            }
+        }
+
+        RuntimeDiagnosticLog.Write(
+            "UEFI",
+            $"Managed path failed reading {name} win32={lastError} buffer={lastBufSize} priv={ManagedUefiBridge.EnsurePrivilege()}");
         return new UefiReadResult(false, 0, lastError, ClassifyWin32Error(lastError), lastBufSize, name);
     }
 
@@ -638,12 +673,30 @@ public sealed class NativeUefiTransport : IUefiTransport
         }
     }
 
-    private static bool TryWriteRawBytesToVariable(string variableName, byte[] fullBuf) =>
-        TryWriteRawBytesToVariableCore(
+    private static bool TryWriteRawBytesToVariable(string variableName, byte[] fullBuf)
+    {
+        if (!NativeBridgeAvailability.UefiBridgeAvailable)
+        {
+            if (ManagedUefiBridge.TryWrite(variableName, fullBuf, out uint managedErr))
+            {
+                RuntimeDiagnosticLog.Write(
+                    "UEFI",
+                    $"Managed path wrote {variableName} bytes={fullBuf.Length} (native bridge unavailable)");
+                return true;
+            }
+
+            RuntimeDiagnosticLog.Write(
+                "UEFI",
+                $"Managed path failed writing {variableName} bytes={fullBuf.Length} win32={managedErr}");
+            return false;
+        }
+
+        return TryWriteRawBytesToVariableCore(
             variableName,
             fullBuf,
             NativeBridge.McUefiWriteVariableByGuid,
             NativeBridge.McUefiWriteUniwillVar);
+    }
 
     private (bool Success, byte[] Bytes) TryReadNamedVariableBytes(string variableName)
     {

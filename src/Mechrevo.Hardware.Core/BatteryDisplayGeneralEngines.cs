@@ -1114,9 +1114,13 @@ public sealed class GeneralDevicesEngine
             backendConfirmedAmdIgpuOnly &&
             sessionTopology.Summary.Contains("仅集成显卡", StringComparison.Ordinal) &&
             capability is MuxSwitchCapability.Available or MuxSwitchCapability.NeedsPrivilege;
-        return sessionConfirmsAmdIgpuOnly
-            ? MuxDisplayMode.IntegratedOnly
-            : MuxDisplayMode.Unknown;
+        if (sessionConfirmsAmdIgpuOnly)
+            return MuxDisplayMode.IntegratedOnly;
+
+        // Session 1 topology probes can miss the internal panel (external mirroring,
+        // lid closed, driver reporting eDP as external output). In that case keep the
+        // backend-confirmed mode instead of downgrading a known value to Unknown.
+        return backendMode;
     }
 
     public static bool IsVerifiedMuxPayload(in UniwillNvramStruct nvram, int rawSize, bool isAmdPlatform, int ecProjectId, string variableName = "")
@@ -1529,6 +1533,21 @@ public sealed class GeneralDevicesEngine
         MuxDisplayMode uefiDecoded = rawCode.HasValue
             ? DecodeMuxCode(rawCode.Value, isAmdPlatform)
             : MuxDisplayMode.Unknown;
+
+        // Boot-config fallback: when the OS cannot resolve an active internal-panel path (external-only mirror,
+        // lid closed, Session 0, or a driver reporting the built-in panel with an external output technology),
+        // fall back to the already-verified firmware boot configuration instead of leaving the UI at
+        // Unknown / Unsupported with a bogus "pending reboot" hint.
+        if (currentOutput == MuxDisplayMode.Unknown &&
+            uefiStructOk &&
+            hasKnownRawCode &&
+            (uefiDecoded is MuxDisplayMode.DiscreteOnly or MuxDisplayMode.HybridDynamic or MuxDisplayMode.IntegratedOnly))
+        {
+            currentOutput = uefiDecoded;
+            RuntimeDiagnosticLog.Write(
+                "MUX",
+                $"ReadMuxState bootConfigFallback osTopology={topology.InferredMuxMode} summary=\"{topology.Summary}\" rawCode=0x{rawCode!.Value:X2} decoded={uefiDecoded} isAmd={isAmdPlatform}");
+        }
 
         if (currentOutput is MuxDisplayMode.HybridDynamic or MuxDisplayMode.DiscreteOnly)
         {

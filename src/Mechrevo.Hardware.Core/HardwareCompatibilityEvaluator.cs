@@ -1,4 +1,4 @@
-using System.Management;
+﻿using System.Management;
 using System.Runtime.InteropServices;
 using System.Security.Cryptography;
 using System.Text;
@@ -47,6 +47,12 @@ public static partial class HardwareCompatibilityEvaluator
 
     private static readonly VerifiedHardwareProfile[] VerifiedProfiles =
     {
+        new(
+            ProfileId: "MBAGM5XGOE",
+            ShortDisplayName: "玄派 16N",
+            FullDisplayName: "玄派16N (MBAGM5XGOE)",
+            ExpectedEcProjectId: 16,
+            SmbiosTokens: new[] { "MBAGM5XGOE", "玄派16N", "玄派 16N" }),
         new(
             ProfileId: "GM6PQ7X",
             ShortDisplayName: "旷世 16 Pro",

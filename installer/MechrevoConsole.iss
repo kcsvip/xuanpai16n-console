@@ -1,4 +1,4 @@
-﻿; Mechrevo Console Official Windows x64 Installer (Inno Setup 6)
+; Mechrevo Console Official Windows x64 Installer (Inno Setup 6)
 ; Supports:
 ;  1. In-place Overwrite Install (覆盖安装) for compatible upgrades, stopping running processes/service safely
 ;  2. Gated Uninstall-Reinstall (卸载重装) with interactive Chinese warning & user cancel on:
@@ -29,9 +29,9 @@
   #define OutputDir "..\release-artifacts"
 #endif
 
-#define MyAppName "机械革命控制台"
+#define MyAppName "玄派16N 控制台"
 #define MyAppEnglishName "Mechrevo Console"
-#define MyAppPublisher "XinLinYu"
+#define MyAppPublisher "Kcs"
 #define MyAppURL "https://github.com/XinLinYu/mechrevo-console"
 #define MyAppId "{{7E8C4A9B-5F32-4C19-9A61-3B5E92F8C1D4}"
 #define MyAppIdBare "{7E8C4A9B-5F32-4C19-9A61-3B5E92F8C1D4}"
@@ -64,7 +64,7 @@ ArchitecturesAllowed=x64compatible
 ArchitecturesInstallIn64BitMode=x64compatible
 MinVersion=10.0.19041
 OutputDir={#OutputDir}
-OutputBaseFilename=MechrevoConsole-Setup-v{#MyAppVersion}-x64
+OutputBaseFilename=Xuanpai16N-Console-Setup-v{#MyAppVersion}-x64
 SetupIconFile=..\src\Mechrevo.Console\Assets\app.ico
 UninstallDisplayIcon={app}\Console\Mechrevo.Console.exe
 UninstallDisplayName={#MyAppName}
@@ -638,7 +638,7 @@ begin
       if DirExists(DataDir) then
       begin
         if MsgBox(
-          '机械革命控制台已卸载，原厂硬件服务已自动还原。' + #13#10#13#10 +
+          '玄派16N 控制台已卸载，原厂硬件服务已自动还原。' + #13#10#13#10 +
           '是否同时删除个人配置、自定义风扇曲线、应用绑定规则与运行日志？' + #13#10 +
           '目录：' + DataDir + #13#10#13#10 +
           '（建议点击“否”保留配置，便于日后重装自动恢复）',

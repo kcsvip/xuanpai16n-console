@@ -266,6 +266,22 @@ public static class OemServiceHandoff
         IOemServiceControllerOps controller) =>
         ProbeReadOnlyOemExitReadinessCore(services, controller) is not (OemHandoffReadiness.NotRequired or OemHandoffReadiness.ListenerDetectedUnverified);
 
+    /// <summary>
+    /// Defect B observability hook: record the start type of our own hardware service once per process
+    /// start so a later external Auto -> Demand/Disabled flip stays visible in diagnostics. Read-only:
+    /// the value is logged only, never written back or acted upon.
+    /// </summary>
+    public static void RecordSelfServiceStartType(string phase)
+    {
+        try
+        {
+            string name = OemTakeoverManager.HardwareServiceName;
+            TryGetServiceStartType(name, out uint start);
+            RuntimeDiagnosticLog.Write("HANDOFF", $"Self service start type ({phase}): name={name} start={start}");
+        }
+        catch { }
+    }
+
     public static void WriteHandoffTransaction(HandoffTransactionRecord record, string? statusPath = null)
     {
         string path = statusPath ?? ConsolePaths.HandoffStatusPath;

@@ -425,7 +425,7 @@ public static partial class OemEnvironmentDiscovery
         }
 
         var sb = new StringBuilder();
-        sb.AppendLine("### 机械革命控制台 · 机型适配深度诊断报告（已自动去敏）");
+        sb.AppendLine("### 玄派16N 控制台 · 机型适配深度诊断报告（已自动去敏）");
         sb.AppendLine();
         sb.AppendLine($"- **软件版本**：`{SafeField(appVersion)}`");
         sb.AppendLine($"- **适配状态**：`{tierLabel}`");

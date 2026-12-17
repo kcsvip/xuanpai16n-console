@@ -1,4 +1,4 @@
-using System.ComponentModel;
+﻿using System.ComponentModel;
 using System.Diagnostics;
 using System.Runtime.InteropServices;
 using System.Security.Principal;
@@ -47,6 +47,9 @@ public sealed partial class MainWindow : Window
     private bool _isMinimizedTransitionActive;
     private bool _isMinimizedHidden;
     private bool _isClosingTransitionActive;
+    // v1.1.6: 关闭按钮改为“隐藏窗口 + 进程常驻”
+    private bool _isTrayResident;
+    private RectInt32 _trayResidentRestoreBounds;
     private bool _hasPlayedStartupEnter;
     private int _badgeAmbientMode; // 0=none, 1=downloading, 2=ready
     private bool _allowRealClose;
@@ -77,6 +80,7 @@ public sealed partial class MainWindow : Window
     {
         InitializeComponent();
         ConfigureFramelessWindow();
+        ApplyCachedModelNameHint();
 
         ViewModel = new MainViewModel(DispatcherQueue);
         ViewModel.StateRefreshed += OnStateRefreshed;
@@ -156,9 +160,9 @@ public sealed partial class MainWindow : Window
 
         // Default Follow System until config loads
         if (SandboxRuntime.IsPureMock)
-            Title = "机械革命控制台 · 纯测试模拟版";
+            Title = "玄派16N 控制台 · 纯测试模拟版";
         if (SandboxRuntime.IsWirelessLive)
-            Title = "机械革命控制台 · 无线外设实机测试版";
+            Title = "玄派16N 控制台 · 无线外设实机测试版";
         ApplyThemePreference(ThemePreference.System, animate: false, showToast: false, persist: false);
         NavigateTo(SandboxRuntime.IsWirelessLive ? "bluetooth" : "overview", animate: false);
         _ = InitializeBackendAndConflictCheckAsync();
@@ -203,6 +207,7 @@ public sealed partial class MainWindow : Window
     private const uint WM_NCLBUTTONDOWN = 0x00A1;
     private const int HTCAPTION = 2;
     private const int SW_HIDE = 0;
+    private const int SW_SHOW = 5;
     private const int SW_MINIMIZE = 6;
     private const int GWL_STYLE = -16;
     private const int GWL_EXSTYLE = -20;
@@ -282,16 +287,8 @@ public sealed partial class MainWindow : Window
         if (_wmMechrevoNavigatePage != 0 && uMsg == _wmMechrevoNavigatePage)
         {
             int targetCode = unchecked((int)wParam.ToInt64());
-            DispatcherQueue.TryEnqueue(() =>
-            {
-                if (_hwnd != IntPtr.Zero)
-                {
-                    ShowWindow(_hwnd, SW_RESTORE);
-                    SetForegroundWindow(_hwnd);
-                }
-                if (targetCode == 1 && !ViewModel.IsHardwareLocked)
-                    NavigateTo("bluetooth", animate: true);
-            });
+            string command = targetCode == 1 ? "bluetooth" : "show";
+            DispatcherQueue.TryEnqueue(() => OnWakeCommand(command));
             return IntPtr.Zero;
         }
 
@@ -797,6 +794,10 @@ public sealed partial class MainWindow : Window
     {
         if (_isClosingTransitionActive) return;
         _isClosingTransitionActive = true;
+
+        // 记录关闭前的窗口矩形：常驻隐藏后再次唤起时按原位置/原尺寸恢复
+        _trayResidentRestoreBounds = new RectInt32(_appWindow.Position.X, _appWindow.Position.Y, _appWindow.Size.Width, _appWindow.Size.Height);
+
         await PlayWindowCloseExitAnimationAsync(towardTray: true);
         if (_hwnd != IntPtr.Zero) ShowWindow(_hwnd, SW_HIDE);
         if (SandboxRuntime.IsWirelessLive)
@@ -811,7 +812,79 @@ public sealed partial class MainWindow : Window
             return;
         }
         OemTakeoverManager.EnsureTrayOsdRunning();
-        ShutdownProcessCleanly();
+
+        // v1.1.6: 隐藏窗口后不再结束进程，改为常驻；托盘再次打开时直接复用当前已加载的窗口（亚秒级）
+        EnterTrayResidentMode();
+    }
+
+    /// <summary>
+    /// v1.1.6 常驻模式：保留 Console 进程与已构建的 XAML 树，只隐藏主窗口。
+    /// 托盘 / 第二实例的打开请求通过窗口消息或命名管道投递到此进程后被唤起。
+    /// </summary>
+    private void EnterTrayResidentMode()
+    {
+        _isTrayResident = true;
+        _isClosingTransitionActive = false;
+        _isMinimizedHidden = false;
+        try { BezierMotionSystem.ResetWindowContentTransform(RootShell); } catch { }
+        try { ViewModel.SetWindowMinimized(true); } catch { }
+
+        TrayResidentBridge.Start(command =>
+        {
+            DispatcherQueue.TryEnqueue(() => OnWakeCommand(command));
+            return Task.CompletedTask;
+        });
+    }
+
+    /// <summary>被托盘 / 第二实例唤起时的统一入口（窗口消息与命名管道共用）。</summary>
+    private void OnWakeCommand(string command)
+    {
+        bool toBluetooth = string.Equals(command, "bluetooth", StringComparison.OrdinalIgnoreCase);
+
+        if (_isTrayResident)
+        {
+            RestoreFromTrayResident(toBluetooth);
+            return;
+        }
+
+        // 非常驻态（窗口只是最小化或本来就可见）：保持原有“恢复并激活”行为
+        if (_hwnd != IntPtr.Zero)
+        {
+            ShowWindow(_hwnd, SW_RESTORE);
+            SetForegroundWindow(_hwnd);
+        }
+        if (toBluetooth && !ViewModel.IsHardwareLocked)
+            NavigateTo("bluetooth", animate: true);
+    }
+
+    private void RestoreFromTrayResident(bool toBluetooth)
+    {
+        _isTrayResident = false;
+        _isMinimizedHidden = false;
+        try
+        {
+            BezierMotionSystem.ResetWindowContentTransform(RootShell);
+
+            if (_hwnd != IntPtr.Zero)
+            {
+                var target = _trayResidentRestoreBounds;
+                if (target.Width > 0 && target.Height > 0)
+                    _appWindow.MoveAndResize(target);
+                ShowWindow(_hwnd, SW_SHOW);
+                ShowWindow(_hwnd, SW_RESTORE);
+                SetForegroundWindow(_hwnd);
+            }
+
+            BezierMotionSystem.AnimateWindowContentEnter(RootShell, fromOffsetY: 12f, fromScale: 0.972f);
+            ViewModel.SetWindowMinimized(false);
+
+            if (toBluetooth && !ViewModel.IsHardwareLocked)
+                NavigateTo("bluetooth", animate: true);
+
+            // 常驻期间数据可能过期：恢复显示后静默拉一次快照，不阻塞窗口呈现
+            _ = ViewModel.RefreshFullStateSilentAsync();
+        }
+        catch { }
     }
 
     private async void ExecuteExitCompletely(bool forceExit = false, string? existingToken = null)
@@ -887,7 +960,7 @@ public sealed partial class MainWindow : Window
 
         if (exitRes.Readiness is OemHandoffReadiness.ServiceRunningNoListener or OemHandoffReadiness.ListenerDetectedUnverified)
         {
-            WindowsToastNotifier.ShowNotification("机械革命控制台已彻底退出", exitRes.Message, "complete-exit");
+            WindowsToastNotifier.ShowNotification("玄派16N 控制台已彻底退出", exitRes.Message, "complete-exit");
         }
 
         await PlayWindowCloseExitAnimationAsync(towardTray: false);
@@ -1910,6 +1983,41 @@ public sealed partial class MainWindow : Window
             : (!isEnabled ? "蓝牙关" : "0 在线");
     }
 
+    /// <summary>
+    /// 首帧先用上次保存的机型名占位，避免每次冷启动都长时间显示“正在识别机型...”。
+    /// 真实识别完成后由 <see cref="RefreshShellBindings"/> 覆盖为最新结果。
+    /// </summary>
+    private void ApplyCachedModelNameHint()
+    {
+        try
+        {
+            string path = ConsolePaths.StateFilePath;
+            if (!System.IO.File.Exists(path)) return;
+
+            using var doc = System.Text.Json.JsonDocument.Parse(System.IO.File.ReadAllText(path));
+            if (doc.RootElement.ValueKind != System.Text.Json.JsonValueKind.Object) return;
+            if (!doc.RootElement.TryGetProperty("Capabilities", out var caps)) return;
+            if (caps.ValueKind != System.Text.Json.JsonValueKind.Object) return;
+
+            string shortName = caps.TryGetProperty("ShortModelName", out var sn) && sn.ValueKind == System.Text.Json.JsonValueKind.String
+                ? sn.GetString() ?? string.Empty : string.Empty;
+            string deviceModel = caps.TryGetProperty("DeviceModel", out var dm) && dm.ValueKind == System.Text.Json.JsonValueKind.String
+                ? dm.GetString() ?? string.Empty : string.Empty;
+
+            string topModel = !string.IsNullOrWhiteSpace(shortName)
+                ? shortName
+                : (!string.IsNullOrWhiteSpace(deviceModel) ? deviceModel : string.Empty);
+            if (string.IsNullOrWhiteSpace(topModel)) return;
+
+            TopModelNameText.Text = topModel;
+            ToolTipService.SetToolTip(TopModelNameText, string.IsNullOrWhiteSpace(deviceModel) ? topModel : deviceModel);
+        }
+        catch
+        {
+            // 占位失败不影响正常识别流程
+        }
+    }
+
     private void RefreshShellBindings(ConsoleFullState st)
     {
         RefreshTelemetryHeader(st.Telemetry);
@@ -2251,7 +2359,7 @@ public sealed partial class MainWindow : Window
             {
                 TagName = "v1.1.0",
                 Version = new SemVersion(1, 1, 0),
-                Title = "机械革命控制台 v1.1.0",
+                Title = "玄派16N 控制台 v1.1.0",
                 InstallerAssetName = "MechrevoConsole-Setup-v1.1.0-x64.exe",
                 ReleaseNotes = "- 全新翡翠青极简圆形 Lucide 升级微标与柔和空心波纹动效\n- 窗口最大化、还原缩小、最小化与关闭全链路接入 GPU 贝塞尔动效\n- 支持覆盖安装与条件式卸载重装安全提醒"
             }
@@ -2407,7 +2515,10 @@ public sealed partial class MainWindow : Window
 
     private void UpdateOpenGitHub_Click(object sender, RoutedEventArgs e)
     {
-        string url = ViewModel.UpdateState.Release?.HtmlUrl ?? AppVersionInfo.ReleasesPageUrl;
+        string url = ViewModel.UpdateState.Release?.HtmlUrl is { Length: > 0 } html
+            ? html
+            : AppVersionInfo.ReleasesPageUrl;
+        if (string.IsNullOrWhiteSpace(url)) return;
         try
         {
             System.Diagnostics.Process.Start(new System.Diagnostics.ProcessStartInfo(url) { UseShellExecute = true });

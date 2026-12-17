@@ -94,6 +94,10 @@ public sealed partial class MainViewModel : ObservableObject, IDisposable
                 TriggerOsd(evt);
         });
 
+        // Cold open paints the service snapshot immediately; once the background full sync lands,
+        // re-read state so CPU/GPU/dGPU fields swap from snapshot to fresh values.
+        _backend.HardwareStateRefreshed += () => _dispatcher.TryEnqueue(() => _ = RefreshFullStateSilentAsync());
+
         _pollTimer = _dispatcher.CreateTimer();
         _pollTimer.Interval = TimeSpan.FromMilliseconds(1200);
         _pollTimer.Tick += async (_, _) => await PollTelemetryAsync();

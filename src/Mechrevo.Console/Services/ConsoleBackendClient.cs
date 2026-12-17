@@ -20,6 +20,14 @@ public sealed class ConsoleBackendClient : IDisposable
     private const int WriteTimeoutMs = 6000;
     private const int ReadTimeoutMs = 2500;
 
+    // Cold open waits longer than a warm read: the service may be busy inside a prewarm
+    // SyncFromHardware, and giving up after 2.5s dumps the shell onto the 20s+ local backend.
+    private const int ColdOpenSnapshotTimeoutMs = 8000;
+
+    // Full hardware sync takes 20-25s on this platform, so the background refresh (and the rare
+    // blocking fallback) must never use the short interactive read timeout.
+    private const int BackgroundSyncTimeoutMs = 150000;
+
     private readonly ConsoleIpcClient _ipc = new();
     private readonly DisplayColorEngine _sessionDisplay = new();
     private readonly SandboxHardwareBackend? _sandbox;
@@ -46,12 +54,20 @@ public sealed class ConsoleBackendClient : IDisposable
     private int _consecutiveTelemetryMisses;
     private long _lastReconnectAttemptTickMs;
     private ConsoleFullState _lastState = new();
+    private int _backgroundSyncRunning;
+    private int _coldEnrichRunning;
 
     public bool ConnectedToElevatedService { get; private set; }
 
     public void InvalidateDisplayTopologyCache() => _topologyDirty = true;
 
     public event Action<HardwareOsdEvent>? OsdEventReceived;
+
+    /// <summary>
+    /// Raised on a background (non-UI) thread once a cold-open snapshot has been replaced by a
+    /// completed full hardware sync. Consumers must marshal to their own UI thread.
+    /// </summary>
+    public event Action? HardwareStateRefreshed;
 
     public ConsoleBackendClient()
     {
@@ -122,9 +138,17 @@ public sealed class ConsoleBackendClient : IDisposable
             RuntimeDiagnosticLog.Write("SERVICE", $"ColdOpen TryEnsureServiceRunning installed=True ready={started}");
         }
 
-        string cmd = coldOpen ? IpcConstants.CmdSyncFromHardware : IpcConstants.CmdGetFullState;
-        int readTimeout = coldOpen ? 5000 : ReadTimeoutMs;
-        int maxAttempts = coldOpen ? (serviceInstalled ? 5 : 2) : 1;
+        // Progressive cold open: a full SyncFromHardware costs 20-25s, so asking for it first left
+        // the shell showing an empty CPU/GPU block for a minute after every tray reopen (the Console
+        // process exits on minimize-to-tray, so each reopen is a cold start).
+        // 1) Serve the service's in-memory snapshot first (sub-second).
+        // 2) Only if that snapshot is still blank (service just installed/started) do one blocking
+        //    full sync as a fallback.
+        // 3) When the snapshot was usable, refresh it in the background and raise
+        //    HardwareStateRefreshed so the shell repaints with fresh values moments later.
+        string cmd = IpcConstants.CmdGetFullState;
+        int readTimeout = coldOpen ? ColdOpenSnapshotTimeoutMs : ReadTimeoutMs;
+        int maxAttempts = coldOpen ? 2 : 1;
         bool anyPipeConnected = false;
         for (int attempt = 0; attempt < maxAttempts; attempt++)
         {
@@ -138,12 +162,37 @@ public sealed class ConsoleBackendClient : IDisposable
                 var state = JsonSerializer.Deserialize<ConsoleFullState>(call.Response.PayloadJson);
                 if (state is not null)
                 {
-                    if (coldOpen)
+                    if (coldOpen && !HasUsableIdentitySnapshot(state))
+                    {
+                        RuntimeDiagnosticLog.Write("SERVICE", "ColdOpen service snapshot empty; running one blocking SyncFromHardware fallback");
+                        var syncCall = await _ipc.SendDetailedAsync(IpcConstants.CmdSyncFromHardware, null, 850, BackgroundSyncTimeoutMs).ConfigureAwait(false);
+                        if (syncCall.Response is { Success: true, PayloadJson: not null })
+                        {
+                            var synced = JsonSerializer.Deserialize<ConsoleFullState>(syncCall.Response.PayloadJson);
+                            if (synced is not null)
+                                state = synced;
+                        }
+                        RuntimeDiagnosticLog.Write("SERVICE", $"ColdOpen blocking sync finished cpu=\"{state.Capabilities.CpuName}\" dgpu=\"{state.Capabilities.DGpuName}\"");
+                    }
+                    else if (coldOpen)
                     {
                         RuntimeDiagnosticLog.Write(
                             "SERVICE",
-                            $"ColdOpen connected to elevated service on attempt={attempt + 1} mux={state.General.CurrentMuxMode}/{state.General.MuxStatus} handoff={state.Takeover.AutoHandoffOccurredOnStartup}");
+                            $"ColdOpen served snapshot attempt={attempt + 1} cpu=\"{state.Capabilities.CpuName}\" dgpu=\"{state.Capabilities.DGpuName}\" mux={state.General.CurrentMuxMode}/{state.General.MuxStatus} handoff={state.Takeover.AutoHandoffOccurredOnStartup}");
+                        ScheduleBackgroundHardwareSync();
                     }
+
+                    if (coldOpen && !_session1Initialized)
+                    {
+                        // Session-1 enrichment runs WMI display topology, ICC discovery, radio and
+                        // auto-start probes: 20-30s on a cold WMI. Painting the snapshot first and
+                        // enriching in the background is what actually removes the "tray reopen
+                        // takes a minute" wait; the enrichment result is pushed via
+                        // HardwareStateRefreshed so the shell repaints moments later.
+                        ScheduleColdOpenEnrichment(state);
+                        return state;
+                    }
+
                     var enriched = await EnrichWithSession1HardwareStateAsync(state, refreshTouchpad: true, refreshRadios: true, refreshIcc: coldOpen || !_session1Initialized, refreshAutoStart: true).ConfigureAwait(false);
                     await ReconcileServiceAutoStartOnceAsync(enriched).ConfigureAwait(false);
                     return enriched;
@@ -163,6 +212,92 @@ public sealed class ConsoleBackendClient : IDisposable
         RuntimeDiagnosticLog.Write("SERVICE", $"Fallback to local Session-1 backend coldOpen={coldOpen} serviceInstalled={serviceInstalled} anyPipeConnected={anyPipeConnected}");
         var local = await Task.Run(() => coldOpen ? EnsureLocalFallback().SyncFromHardware() : EnsureLocalFallback().GetFullState()).ConfigureAwait(false);
         return await EnrichWithSession1HardwareStateAsync(local, refreshTouchpad: true, refreshRadios: true, refreshIcc: coldOpen || !_session1Initialized, refreshAutoStart: true).ConfigureAwait(false);
+    }
+
+    /// <summary>
+    /// A service snapshot is only worth painting if the identity/CPU/GPU strings are populated;
+    /// otherwise the service has never completed a hardware sync and we must sync first.
+    /// </summary>
+    private static bool HasUsableIdentitySnapshot(ConsoleFullState state) =>
+        !string.IsNullOrWhiteSpace(state.Capabilities.CpuName) ||
+        !string.IsNullOrWhiteSpace(state.Capabilities.DGpuName) ||
+        !string.IsNullOrWhiteSpace(state.Capabilities.DeviceModel);
+
+    /// <summary>
+    /// Replaces the cold-open snapshot with a freshly synced one WITHOUT blocking the UI, then
+    /// signals the shell to repaint. Single-flight: repeated cold opens cannot stack syncs.
+    /// </summary>
+    private void ScheduleBackgroundHardwareSync()
+    {
+        if (Interlocked.CompareExchange(ref _backgroundSyncRunning, 1, 0) != 0)
+            return;
+
+        _ = Task.Run(async () =>
+        {
+            try
+            {
+                var call = await _ipc.SendDetailedAsync(IpcConstants.CmdSyncFromHardware, null, 850, BackgroundSyncTimeoutMs).ConfigureAwait(false);
+                if (call.Response is { Success: true, PayloadJson: not null })
+                {
+                    var synced = JsonSerializer.Deserialize<ConsoleFullState>(call.Response.PayloadJson);
+                    if (synced is not null && HasUsableIdentitySnapshot(synced))
+                    {
+                        RuntimeDiagnosticLog.Write(
+                            "SERVICE",
+                            $"Background hardware sync completed cpu=\"{synced.Capabilities.CpuName}\" dgpu=\"{synced.Capabilities.DGpuName}\" mux={synced.General.CurrentMuxMode}/{synced.General.MuxStatus}; requesting UI repaint");
+                        try { HardwareStateRefreshed?.Invoke(); } catch { }
+                        return;
+                    }
+                }
+
+                RuntimeDiagnosticLog.Write("SERVICE", "Background hardware sync returned no usable payload; keeping snapshot values.");
+            }
+            catch (Exception ex)
+            {
+                RuntimeDiagnosticLog.Write("SERVICE", $"Background hardware sync failed: {ex.GetType().Name}: {ex.Message}");
+            }
+            finally
+            {
+                Interlocked.Exchange(ref _backgroundSyncRunning, 0);
+            }
+        });
+    }
+
+    /// <summary>
+    /// Runs the slow Session-1 enrichment (WMI topology, ICC profiles, radios, auto-start) for a
+    /// cold-open snapshot on a worker thread so the first frame is painted immediately.
+    /// Single-flight: a burst of tray reopens cannot stack WMI probes.
+    /// </summary>
+    private void ScheduleColdOpenEnrichment(ConsoleFullState snapshot)
+    {
+        if (Interlocked.CompareExchange(ref _coldEnrichRunning, 1, 0) != 0)
+            return;
+
+        _ = Task.Run(async () =>
+        {
+            try
+            {
+                var enriched = await EnrichWithSession1HardwareStateAsync(
+                    snapshot,
+                    refreshTouchpad: true,
+                    refreshRadios: true,
+                    refreshIcc: true,
+                    refreshAutoStart: true).ConfigureAwait(false);
+                await ReconcileServiceAutoStartOnceAsync(enriched).ConfigureAwait(false);
+                RuntimeDiagnosticLog.Write(
+                    "SERVICE",
+                    $"ColdOpen background enrichment completed touchpad={enriched.General.TouchpadEnabled} wifi={enriched.General.WifiEnabled} bt={enriched.General.BluetoothEnabled}; requesting UI repaint");
+                try { HardwareStateRefreshed?.Invoke(); } catch { }
+            }
+            catch (Exception ex)
+            {
+                RuntimeDiagnosticLog.Write("SERVICE", $"ColdOpen background enrichment failed: {ex.GetType().Name}: {ex.Message}");
+            }
+            finally
+            {
+                Interlocked.Exchange(ref _coldEnrichRunning, 0);
+            }
+        });
     }
 
     /// <summary>

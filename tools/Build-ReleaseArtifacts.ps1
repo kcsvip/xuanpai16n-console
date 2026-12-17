@@ -124,7 +124,7 @@ if (Test-Path (Join-Path $RepoRoot 'README.zh-CN.md')) {
 
 # [4/6] Compile Inno Setup 6 Installer
 Write-Host "`n[4/6] Building Inno Setup 6 installer..." -ForegroundColor Cyan
-$setupFileName = "MechrevoConsole-Setup-v$Version-x64.exe"
+$setupFileName = "Xuanpai16N-Console-Setup-v$Version-x64.exe"
 $setupFullPath = Join-Path $OutputDir $setupFileName
 if (Test-Path $setupFullPath) { Remove-Item -Force $setupFullPath }
 
@@ -139,7 +139,7 @@ if (-not (Test-Path $setupFullPath)) { throw "Expected installer not created: $s
 
 # [5/6] Package Portable ZIP
 Write-Host "`n[5/6] Packaging portable ZIP..." -ForegroundColor Cyan
-$zipFileName = "MechrevoConsole-Portable-v$Version-win-x64.zip"
+$zipFileName = "Xuanpai16N-Console-Portable-v$Version-win-x64.zip"
 $zipFullPath = Join-Path $OutputDir $zipFileName
 if (Test-Path $zipFullPath) { Remove-Item -Force $zipFullPath }
 Compress-Archive -Path (Join-Path $StageDir '*') -DestinationPath $zipFullPath -CompressionLevel Optimal

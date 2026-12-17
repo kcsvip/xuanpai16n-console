@@ -32,6 +32,13 @@ public sealed class HardwarePipeServerWorker : BackgroundService
     private volatile string _startupAutoHandoffSummary = "";
     private volatile bool _handedOffToOemOnShutdown;
 
+    // Service-side snapshot prewarm: keeps GetFullState sub-second for a cold-opened Console while
+    // bounding how often the expensive EC/UEFI/WMI probes actually run.
+    private static readonly SemaphoreSlim HardwareSyncGate = new(1, 1);
+    private int _prewarmRunning;
+    private DateTime _lastClientActivityUtc = DateTime.UtcNow;
+    private DateTime _lastPrewarmSyncUtc = DateTime.MinValue;
+
     public HardwarePipeServerWorker(
         HardwareOrchestrator orchestrator,
         IHostApplicationLifetime lifetime,
@@ -92,9 +99,79 @@ public sealed class HardwarePipeServerWorker : BackgroundService
         }
     }
 
+    /// <summary>
+    /// Keeps the service-side in-memory snapshot warm so a cold-opened Console can paint CPU/GPU
+    /// immediately instead of waiting ~20s for its own SyncFromHardware. Throttled: syncs only when
+    /// the snapshot is blank or older than the due window, widening that window into 10 minutes when
+    /// no client has talked to the service recently.
+    /// </summary>
+    private async Task RunHardwarePrewarmLoopAsync(CancellationToken ct)
+    {
+        string? optOut = Environment.GetEnvironmentVariable("MECHREVO_PREWARM_DISABLED");
+        if (!string.IsNullOrWhiteSpace(optOut) &&
+            (optOut.Trim() == "1" || optOut.Trim().Equals("true", StringComparison.OrdinalIgnoreCase)))
+        {
+            RuntimeDiagnosticLog.Write("SERVICE", "Hardware prewarm disabled via MECHREVO_PREWARM_DISABLED.");
+            return;
+        }
+
+        try { await Task.Delay(TimeSpan.FromSeconds(12), ct).ConfigureAwait(false); }
+        catch (OperationCanceledException) { return; }
+
+        while (!ct.IsCancellationRequested)
+        {
+            try
+            {
+                bool recentlyActive = (DateTime.UtcNow - _lastClientActivityUtc).TotalMinutes < 30;
+                double dueSeconds = recentlyActive ? 120 : 600;
+                bool snapshotBlank = !SnapshotLooksUsable(_orchestrator.GetFullState());
+                // First pass after start-up always syncs once so _lastPrewarmSyncUtc gets a real baseline;
+                // otherwise a warm-looking snapshot would keep "due" false forever and the loop would idle.
+                bool due = _lastPrewarmSyncUtc == DateTime.MinValue
+                    || (DateTime.UtcNow - _lastPrewarmSyncUtc).TotalSeconds >= dueSeconds;
+
+                if ((snapshotBlank || due) && Interlocked.CompareExchange(ref _prewarmRunning, 1, 0) == 0)
+                {
+                    try
+                    {
+                        if (await HardwareSyncGate.WaitAsync(TimeSpan.FromSeconds(180), ct).ConfigureAwait(false))
+                        {
+                            try { _orchestrator.SyncFromHardware(); }
+                            finally { HardwareSyncGate.Release(); }
+                            _lastPrewarmSyncUtc = DateTime.UtcNow;
+                            RuntimeDiagnosticLog.Write("SERVICE", $"Hardware prewarm refreshed snapshot (recentlyActive={recentlyActive}).");
+                        }
+                    }
+                    catch (OperationCanceledException) { break; }
+                    catch (Exception ex)
+                    {
+                        RuntimeDiagnosticLog.Write("SERVICE", $"Hardware prewarm failed: {ex.GetType().Name}: {ex.Message}");
+                    }
+                    finally
+                    {
+                        Interlocked.Exchange(ref _prewarmRunning, 0);
+                    }
+                }
+            }
+            catch (Exception ex)
+            {
+                RuntimeDiagnosticLog.Write("SERVICE", $"Hardware prewarm loop warning: {ex.GetType().Name}: {ex.Message}");
+            }
+
+            try { await Task.Delay(TimeSpan.FromSeconds(30), ct).ConfigureAwait(false); }
+            catch (OperationCanceledException) { break; }
+        }
+    }
+
+    private static bool SnapshotLooksUsable(ConsoleFullState state) =>
+        !string.IsNullOrWhiteSpace(state.Capabilities.CpuName) ||
+        !string.IsNullOrWhiteSpace(state.Capabilities.DGpuName) ||
+        !string.IsNullOrWhiteSpace(state.Capabilities.DeviceModel);
+
     protected override async Task ExecuteAsync(CancellationToken stoppingToken)
     {
         _ = RunOsdBroadcastServerAsync(stoppingToken);
+        _ = RunHardwarePrewarmLoopAsync(stoppingToken);
         // ADR-0014 / ADR-0015: Perform zero-UAC silent OEM takeover on startup (only on compatible/unlocked hardware)
         // before applying optional startup mode or serving IPC, while keeping live mode untouched by default.
         try
@@ -149,6 +226,7 @@ public sealed class HardwarePipeServerWorker : BackgroundService
                     security);
 
                 await server.WaitForConnectionAsync(stoppingToken);
+                _lastClientActivityUtc = DateTime.UtcNow;
                 _ = HandleClientAsync(server, stoppingToken);
             }
             catch (OperationCanceledException) { break; }
@@ -191,7 +269,7 @@ public sealed class HardwarePipeServerWorker : BackgroundService
             switch (req.Command)
             {
                 case IpcConstants.CmdGetFullState:
-                    return Ok(req.RequestId, DecorateStartupHandoff(_orchestrator.GetFullState()));
+                    return Ok(req.RequestId, DecorateStartupHandoff(_orchestrator.GetFullStateSnapshot()));
                 case IpcConstants.CmdGetTelemetry:
                     return Ok(req.RequestId, _orchestrator.GetTelemetryOnly());
                 case IpcConstants.CmdSetOperatingMode:
@@ -314,7 +392,18 @@ public sealed class HardwarePipeServerWorker : BackgroundService
                     return new IpcResponse { RequestId = req.RequestId, Success = ok, Error = ok ? null : msg, PayloadJson = JsonSerializer.Serialize(st) };
                 }
                 case IpcConstants.CmdSyncFromHardware:
-                    return Ok(req.RequestId, DecorateStartupHandoff(_orchestrator.SyncFromHardware()));
+                {
+                    // Serialize with the prewarm loop so two EC/UEFI probe storms never overlap.
+                    bool entered = HardwareSyncGate.Wait(TimeSpan.FromSeconds(180));
+                    try
+                    {
+                        return Ok(req.RequestId, DecorateStartupHandoff(_orchestrator.SyncFromHardware()));
+                    }
+                    finally
+                    {
+                        if (entered) HardwareSyncGate.Release();
+                    }
+                }
                 case IpcConstants.CmdSetExperimentalCompatibility:
                 {
                     bool enable = JsonSerializer.Deserialize<bool>(req.PayloadJson ?? "false");

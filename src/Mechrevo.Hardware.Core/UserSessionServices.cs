@@ -1086,7 +1086,7 @@ public static class WindowsToastNotifier
             {
                 string? iconPath = ResolveAppPngPath();
                 using var key = Registry.CurrentUser.CreateSubKey($@"Software\Classes\AppUserModelId\{AppUserModelId}");
-                key.SetValue("DisplayName", "机械革命控制台");
+                key.SetValue("DisplayName", "玄派16N 控制台");
                 key.SetValue("IconBackgroundColor", "FF13161C");
                 if (!string.IsNullOrEmpty(iconPath) && File.Exists(iconPath))
                     key.SetValue("IconUri", iconPath);

@@ -220,7 +220,7 @@ internal sealed class TrayOsdApplicationContext : ApplicationContext
             _trayIcon = new NotifyIcon
             {
                 Icon = LoadUnifiedMechrevoIcon(),
-                Text = "机械革命控制台 · 无线外设实机测试",
+                Text = "玄派16N 控制台 · 无线外设实机测试",
                 ContextMenuStrip = menu,
                 Visible = true
             };
@@ -231,10 +231,10 @@ internal sealed class TrayOsdApplicationContext : ApplicationContext
             return;
         }
 
-        _statusItem = new ToolStripMenuItem("机械革命控制台 · 后台守护中") { Enabled = false };
+        _statusItem = new ToolStripMenuItem("玄派16N 控制台 · 后台守护中") { Enabled = false };
         menu.Items.Add(_statusItem);
         menu.Items.Add(new ToolStripSeparator());
-        menu.Items.Add("打开机械革命控制台", null, (_, _) => LaunchMainConsole(null));
+        menu.Items.Add("打开玄派16N 控制台", null, (_, _) => LaunchMainConsole(null));
         menu.Items.Add("查看无线外设电量", null, (_, _) => LaunchMainConsole("bluetooth"));
         menu.Items.Add(new ToolStripSeparator());
         menu.Items.Add("办公静音", null, async (_, _) => await SendModeAsync(OperatingMode.Office));
@@ -250,7 +250,7 @@ internal sealed class TrayOsdApplicationContext : ApplicationContext
         _trayIcon = new NotifyIcon
         {
             Icon = LoadUnifiedMechrevoIcon(),
-            Text = "机械革命控制台",
+            Text = "玄派16N 控制台",
             ContextMenuStrip = menu,
             Visible = true
         };
@@ -326,7 +326,7 @@ internal sealed class TrayOsdApplicationContext : ApplicationContext
                     if (tick % 2 == 0)
                     {
                         var t = st.Telemetry;
-                        string tip = $"机械革命控制台 | CPU {t.CpuTempC:0}°C · GPU {t.GpuTempC:0}°C";
+                        string tip = $"玄派16N 控制台 | CPU {t.CpuTempC:0}°C · GPU {t.GpuTempC:0}°C";
                         string rpmStr = t.CpuFanRpm >= 0 ? $" · {t.CpuFanRpm} RPM" : "";
                         InvokeUi(() =>
                         {
@@ -508,6 +508,7 @@ internal sealed class TrayOsdApplicationContext : ApplicationContext
         {
             string expectedExe = _sandboxWirelessOnly ? ResolveSandboxSiblingConsoleExePath() : "";
             string msgName = _sandboxWirelessOnly ? SandboxWirelessNavigateMsgName : "Mechrevo.Console.NavigatePage";
+            bool foundRunning = false;
 
             // If Mechrevo.Console is already running, restore & navigate it in-place instead of spawning a duplicate window
             var existing = Process.GetProcessesByName("Mechrevo.Console");
@@ -521,6 +522,7 @@ internal sealed class TrayOsdApplicationContext : ApplicationContext
                         try { otherPath = p.MainModule?.FileName; } catch { }
                         if (!string.Equals(otherPath, expectedExe, StringComparison.OrdinalIgnoreCase)) continue;
                     }
+                    foundRunning = true;
                     if (p.MainWindowHandle != IntPtr.Zero)
                     {
                         uint msg = TaskbarProbeHelper.RegisterWindowMessageW(msgName);
@@ -534,6 +536,10 @@ internal sealed class TrayOsdApplicationContext : ApplicationContext
             {
                 foreach (var p in existing) p.Dispose();
             }
+
+            // v1.1.6: 主窗口处于“隐藏常驻”态时 MainWindowHandle 为 0，改走命名管道唤醒现有进程（免冷启动）
+            if (foundRunning && TryWakeConsoleViaPipe(_sandboxWirelessOnly, page))
+                return;
 
             string target = _sandboxWirelessOnly ? expectedExe : OemTakeoverManager.ResolveConsoleExePath();
             if (!string.IsNullOrEmpty(target))
@@ -550,6 +556,30 @@ internal sealed class TrayOsdApplicationContext : ApplicationContext
             }
         }
         catch { }
+    }
+
+    /// <summary>
+    /// v1.1.6 托盘常驻唤醒：Console 隐藏常驻时主窗口不可见，MainWindowHandle 为 0，
+    /// 只能通过命名管道请其自行恢复窗口。返回 true 表示请求已投递成功。
+    /// </summary>
+    private static bool TryWakeConsoleViaPipe(bool sandboxWirelessOnly, string? page)
+    {
+        string pipeName = sandboxWirelessOnly
+            ? "MechrevoConsole.Wake.v1.SandboxWireless"
+            : "MechrevoConsole.Wake.v1";
+        try
+        {
+            using var client = new NamedPipeClientStream(".", pipeName, PipeDirection.Out, PipeOptions.None);
+            client.Connect(400);
+            using var writer = new StreamWriter(client, new UTF8Encoding(false));
+            writer.WriteLine(string.Equals(page, "bluetooth", StringComparison.OrdinalIgnoreCase) ? "bluetooth" : "show");
+            writer.Flush();
+            return true;
+        }
+        catch
+        {
+            return false;
+        }
     }
 
     private static Icon LoadUnifiedMechrevoIcon()
@@ -624,7 +654,7 @@ internal sealed class TrayOsdApplicationContext : ApplicationContext
 
             if (res.Readiness is OemHandoffReadiness.ServiceRunningNoListener or OemHandoffReadiness.ListenerDetectedUnverified)
             {
-                WindowsToastNotifier.ShowNotification("机械革命控制台已彻底退出", res.Message, "complete-exit");
+                WindowsToastNotifier.ShowNotification("玄派16N 控制台已彻底退出", res.Message, "complete-exit");
             }
 
             InvokeUi(DisposeTrayResourcesForExit);
@@ -673,7 +703,7 @@ internal sealed class BezierOsdOverlayForm : Form
     private static extern int DwmSetWindowAttribute(IntPtr hwnd, int attr, ref int attrValue, int attrSize);
 
     private readonly System.Windows.Forms.Timer _animTimer;
-    private HardwareOsdEvent _current = new() { Title = "机械革命控制台", Subtitle = "引擎就绪" };
+    private HardwareOsdEvent _current = new() { Title = "玄派16N 控制台", Subtitle = "引擎就绪" };
     private Color _accent = Color.FromArgb(20, 184, 166);
     private bool _isLight;
     private float _dpiScale = 1.0f;

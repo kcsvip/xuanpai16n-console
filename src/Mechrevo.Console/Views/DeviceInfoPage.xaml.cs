@@ -251,7 +251,7 @@ public sealed partial class DeviceInfoPage : UserControl, IConsoleModuleView
                     Title = "关闭窗口偏好已保存",
                     Subtitle = behavior switch
                     {
-                        CloseWindowBehavior.MinimizeToTray => "点击关闭按钮时将自动最小化到系统托盘",
+                        CloseWindowBehavior.MinimizeToTray => "点击关闭按钮时将隐藏窗口并在托盘常驻，再次打开可秒级恢复",
                         CloseWindowBehavior.ExitCompletely => "点击关闭按钮时将直接彻底退出程序",
                         _ => "每次点击关闭按钮时将弹出确认选择"
                     }

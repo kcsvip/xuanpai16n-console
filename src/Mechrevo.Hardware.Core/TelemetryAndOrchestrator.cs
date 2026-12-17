@@ -28,6 +28,8 @@ public sealed class TelemetryEngine : IDisposable
     private bool _identityProbed;
     private long _lastIdentityAttemptTickMs;
     private SmbiosIdentity _cachedSmbios = new("", "", "", "", "", "");
+    private bool _identityCacheApplied;
+    private int _identityRefreshScheduled;
     private string _cachedDiskModel = "";
     private string _cachedBiosVersion = "";
     private string _cachedEcVersion = "";
@@ -274,6 +276,9 @@ public sealed class TelemetryEngine : IDisposable
             if (_lastIdentityAttemptTickMs != 0 && now - _lastIdentityAttemptTickMs < 2000) return;
             _lastIdentityAttemptTickMs = now;
 
+            if (_smbiosOverride is null && TryApplyIdentityCacheLocked())
+                return;
+
             if (_smbiosOverride is not null)
             {
                 _cachedSmbios = _smbiosOverride;
@@ -343,7 +348,105 @@ public sealed class TelemetryEngine : IDisposable
                 !string.IsNullOrWhiteSpace(_cachedSmbios.BaseBoardManufacturer) ||
                 !string.IsNullOrWhiteSpace(_cachedSmbios.BaseBoardProduct);
             if (allSmbiosQueriesSucceeded && hasAnySmbiosIdentity)
+            {
                 _identityProbed = true;
+                SaveIdentityCache();
+            }
+        }
+    }
+
+    /// <summary>
+    /// 命中磁盘缓存时直接用上次结果填充机型字段，立即返回，让主窗口首帧就有机型信息。
+    /// 同时排一个后台任务做一次真实探测，结果回写缓存。
+    /// </summary>
+    private bool TryApplyIdentityCacheLocked()
+    {
+        if (_identityCacheApplied) return false;
+        _identityCacheApplied = true;
+
+        if (!IdentityCacheStore.TryLoad(out var snap)) return false;
+
+        bool hasIdentity =
+            !string.IsNullOrWhiteSpace(snap.SystemManufacturer) ||
+            !string.IsNullOrWhiteSpace(snap.SystemModel) ||
+            !string.IsNullOrWhiteSpace(snap.BaseBoardProduct);
+        if (!hasIdentity) return false;
+
+        _cachedSmbios = new SmbiosIdentity(
+            snap.SystemManufacturer,
+            snap.SystemModel,
+            snap.ProductName,
+            snap.BaseBoardManufacturer,
+            snap.BaseBoardProduct,
+            snap.BiosVersion);
+        _cachedBiosVersion = snap.BiosVersion;
+        if (!string.IsNullOrWhiteSpace(snap.EcVersion)) _cachedEcVersion = snap.EcVersion;
+        _cachedOemEnvDetected = snap.OemEnvDetected;
+        if (!string.IsNullOrWhiteSpace(snap.CpuName)) _cachedCpuName = snap.CpuName;
+        if (snap.CpuBaseClockMhz > 500) _cpuBaseClockMhz = snap.CpuBaseClockMhz;
+        if (!string.IsNullOrWhiteSpace(snap.DgpuName)) _cachedGpuName = snap.DgpuName;
+        if (!string.IsNullOrWhiteSpace(snap.IgpuName)) _cachedIGpuName = snap.IgpuName;
+        if (!string.IsNullOrWhiteSpace(snap.DisplaySummary)) _cachedDisplaySummary = snap.DisplaySummary;
+        if (!string.IsNullOrWhiteSpace(snap.PanelModel)) _cachedPanelModel = snap.PanelModel;
+        if (!string.IsNullOrWhiteSpace(snap.PanelHardwareId)) _cachedPanelHardwareId = snap.PanelHardwareId;
+
+        _identityProbed = true;
+        ScheduleBackgroundIdentityRefresh();
+        return true;
+    }
+
+    private void ScheduleBackgroundIdentityRefresh()
+    {
+        if (Interlocked.Exchange(ref _identityRefreshScheduled, 1) != 0) return;
+
+        _ = Task.Run(async () =>
+        {
+            try
+            {
+                await Task.Delay(1200).ConfigureAwait(false);
+                _identityProbed = false;
+                Interlocked.Exchange(ref _lastIdentityAttemptTickMs, 0);
+                EnsureIdentityProbed();
+                if (!_identityProbed) _identityProbed = true;
+            }
+            catch
+            {
+                _identityProbed = true;
+            }
+            finally
+            {
+                Interlocked.Exchange(ref _identityRefreshScheduled, 0);
+            }
+        });
+    }
+
+    private void SaveIdentityCache()
+    {
+        try
+        {
+            IdentityCacheStore.Save(new IdentityCacheSnapshot
+            {
+                Version = IdentityCacheStore.CurrentVersion,
+                SavedAtUtc = DateTime.UtcNow,
+                SystemManufacturer = _cachedSmbios.SystemManufacturer,
+                SystemModel = _cachedSmbios.SystemModel,
+                ProductName = _cachedSmbios.ProductName,
+                BaseBoardManufacturer = _cachedSmbios.BaseBoardManufacturer,
+                BaseBoardProduct = _cachedSmbios.BaseBoardProduct,
+                BiosVersion = _cachedSmbios.BiosVersion,
+                EcVersion = _cachedEcVersion,
+                OemEnvDetected = _cachedOemEnvDetected,
+                CpuName = _cachedCpuName,
+                CpuBaseClockMhz = _cpuBaseClockMhz,
+                DgpuName = _cachedGpuName,
+                IgpuName = _cachedIGpuName,
+                DisplaySummary = _cachedDisplaySummary,
+                PanelModel = _cachedPanelModel,
+                PanelHardwareId = _cachedPanelHardwareId
+            });
+        }
+        catch
+        {
         }
     }
 
@@ -887,6 +990,11 @@ public sealed class HardwareOrchestrator : IDisposable
         _state = LoadOrCreateInitialState();
         _lastObservedDiskTaskbarBluetooth = (_state.Preferences.TaskbarBluetooth ?? new TaskbarBluetoothSettings()).Normalized();
         CaptureStateFileFingerprintLocked();
+
+        // Defect B observability: record the start type of our own service once per process start,
+        // so later Complete-Exit / takeover phases can detect an external Auto -> Demand/Disabled flip.
+        OemServiceHandoff.RecordSelfServiceStartType("console-start");
+
         if (!IsHardwareWriteBlocked)
         {
             RunBootGuardrails();
@@ -983,7 +1091,7 @@ public sealed class HardwareOrchestrator : IDisposable
         bool applyStartupOnBoot = loaded?.Takeover.ApplyStartupModeOnBoot ?? false;
         var startupMode = loaded?.Takeover.ConfiguredStartupMode ?? OperatingMode.Balanced;
 
-        return new ConsoleFullState
+        var initialState = new ConsoleFullState
         {
             Capabilities = caps,
             General = general,
@@ -997,6 +1105,49 @@ public sealed class HardwareOrchestrator : IDisposable
             AppBinding = appBinding,
             Preferences = prefs
         };
+
+        // Defect A: a fresh install has no console-state.json, and the whole load pipeline used to be
+        // read-only (it only creates the .lock file), so the state file never materialised and
+        // Install.ps1 [6.5/7] had nothing to correct. Seed the default state once right here.
+        if (loadRes.Outcome == ConsoleStateLoadOutcome.NotFound)
+            TrySeedDefaultStateFile(initialState);
+
+        return initialState;
+    }
+
+    /// <summary>
+    /// Persists the freshly built default state to disk when no state file exists yet (first run /
+    /// brand-new install). Strictly best-effort: any IO, ACL or lock failure is downgraded to a
+    /// runtime-log warning and never propagates into the boot path.
+    /// </summary>
+    private void TrySeedDefaultStateFile(ConsoleFullState initialState)
+    {
+        try
+        {
+            bool ok = ConsoleStateStore.TrySaveAtomic(
+                _stateFilePath,
+                initialState,
+                out string errorDetail,
+                out ConsoleFullState effectiveState);
+            if (ok)
+            {
+                RuntimeDiagnosticLog.Write(
+                    "STATE",
+                    $"SeedDefaultStateFile OK path={_stateFilePath} autoStart={effectiveState.Preferences.AutoStartEnabled}");
+            }
+            else
+            {
+                RuntimeDiagnosticLog.Write(
+                    "STATE",
+                    $"WARN SeedDefaultStateFile failed path={_stateFilePath} detail={errorDetail}");
+            }
+        }
+        catch (Exception ex)
+        {
+            RuntimeDiagnosticLog.Write(
+                "STATE",
+                $"WARN SeedDefaultStateFile exception path={_stateFilePath} {ex.GetType().Name}: {ex.Message}");
+        }
     }
 
     private PerformanceSettings ReadLivePerformanceState(
@@ -1548,6 +1699,15 @@ public sealed class HardwareOrchestrator : IDisposable
             return _state;
         }
     }
+
+    /// <summary>
+    /// Lock-free snapshot read for the IPC fast path. GetFullState() takes _gate and runs an EC
+    /// mode/boost read plus disk reconcile inside it, so any concurrent SyncFromHardware (prewarm
+    /// loop) blocks it for tens of seconds and the Console IPC call times out at 2.5s, which used
+    /// to fall through to the 20s+ local backend. Reading the immutable state reference cannot
+    /// block and is always at worst a prewarm cycle stale.
+    /// </summary>
+    public ConsoleFullState GetFullStateSnapshot() => Volatile.Read(ref _state);
 
     public TelemetrySnapshot GetTelemetryOnly()
     {
@@ -3244,6 +3404,12 @@ public sealed class HardwareOrchestrator : IDisposable
         }
     }
 
+    /// <summary>
+    /// Explicit read-only OSD preview: raises a display-only event through the same
+    /// broadcast pipeline used by hardware scan codes. Never writes EC/firmware state.
+    /// </summary>
+    public void RaiseSimulatedOsd(HardwareOsdEvent evt) => OsdEventRaised?.Invoke(evt);
+
     private void RaiseModeOsd(OperatingMode mode)
     {
         var (title, sub, hex) = mode switch
@@ -3308,13 +3474,21 @@ public sealed class HardwareOrchestrator : IDisposable
                 try
                 {
                     int code = Convert.ToInt32(e.NewEvent.Properties["ULong"].Value);
+                    RuntimeDiagnosticLog.Write("OSD", $"WMI hotkey scanCode received code={code}");
                     HandleScanCode(code);
                 }
-                catch { }
+                catch (Exception exInner)
+                {
+                    RuntimeDiagnosticLog.Write("OSD", $"WMI hotkey handle failed: {exInner.GetType().Name}: {exInner.Message}");
+                }
             };
             _wmiScanWatcher.Start();
+            RuntimeDiagnosticLog.Write("OSD", "WMI hotkey watcher started on AcpiTest_EventULong");
         }
-        catch { }
+        catch (Exception ex)
+        {
+            RuntimeDiagnosticLog.Write("OSD", $"WMI hotkey watcher start FAILED: {ex.GetType().Name}: {ex.Message}");
+        }
     }
 
     /// <summary>
@@ -3455,6 +3629,18 @@ public sealed class HardwareOrchestrator : IDisposable
                             _rgb.SetTemporarySleepOff(code == 195);
                     }
                 }
+                break;
+
+            default:
+                // 兜底：任何未绑定具体功能的 EC 快捷键也给出屏幕提示，避免“按了没反应”
+                OsdEventRaised?.Invoke(new HardwareOsdEvent
+                {
+                    ScanCode = code,
+                    Title = "快捷键已触发",
+                    Subtitle = $"扫描码 {code} · 该功能暂未绑定专属提示",
+                    IconGlyph = "\uE7BA",
+                    AccentHex = "#38BDF8"
+                });
                 break;
         }
     }

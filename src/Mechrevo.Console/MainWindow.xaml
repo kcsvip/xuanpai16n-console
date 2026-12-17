@@ -3,7 +3,7 @@
     xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
     xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
     xmlns:ctrl="using:Mechrevo.Controls"
-    Title="机械革命控制台">
+    Title="玄派16N 控制台">
 
   <!-- Crisp 1px Custom Architectural Outer Border (Zero Native Windows Frame) -->
   <Border x:Name="OuterWindowFrame" BorderBrush="{ThemeResource HairlineStrongBrush}" BorderThickness="1"
@@ -33,7 +33,7 @@
           <StackPanel Orientation="Horizontal" Spacing="8" VerticalAlignment="Center">
             <StackPanel Orientation="Horizontal" Spacing="9" VerticalAlignment="Center" IsHitTestVisible="False">
               <ctrl:LucideIcon Glyph="Logo" IconSize="18" Foreground="{ThemeResource AccentTealBrush}" />
-              <TextBlock Text="机械革命控制台" FontSize="13.5" FontWeight="SemiBold" Foreground="{ThemeResource TextPrimaryBrush}" VerticalAlignment="Center" />
+              <TextBlock Text="玄派16N 控制台" FontSize="13.5" FontWeight="SemiBold" Foreground="{ThemeResource TextPrimaryBrush}" VerticalAlignment="Center" />
             </StackPanel>
 
             <!-- Compact Emerald Teal Circular Lucide Upgrade Pill (Harmonious with Brand Logo) -->
@@ -507,7 +507,7 @@
               <StackPanel Orientation="Horizontal" Spacing="10" VerticalAlignment="Center">
                 <ctrl:LucideIcon Glyph="Power" IconSize="18" Foreground="{ThemeResource AccentTealBrush}" />
                 <StackPanel Spacing="1" VerticalAlignment="Center">
-                  <TextBlock Text="关闭机械革命控制台" FontSize="14.5" FontWeight="SemiBold" Foreground="{ThemeResource TextPrimaryBrush}" />
+                  <TextBlock Text="关闭玄派16N 控制台" FontSize="14.5" FontWeight="SemiBold" Foreground="{ThemeResource TextPrimaryBrush}" />
                   <TextBlock Text="请选择关闭主界面后的运行方式" FontSize="12" Foreground="{ThemeResource TextMutedBrush}" />
                 </StackPanel>
               </StackPanel>
@@ -521,7 +521,7 @@
                       BorderBrush="{ThemeResource AccentTealBrush}" BorderThickness="1" Background="{ThemeResource AccentTealWashBrush}" Padding="16,12">
                 <StackPanel Spacing="3">
                   <TextBlock Text="最小化到系统托盘" FontSize="13.5" FontWeight="SemiBold" Foreground="{ThemeResource AccentTealBrush}" />
-                  <TextBlock Text="关闭主界面释放内存，同时由轻量托盘助手在后台持续守护应用自动切模式、系统通知与快捷键。"
+                  <TextBlock Text="隐藏主界面并保持进程常驻，再次打开可秒级恢复（常驻内存约 150–250MB）；同时由轻量托盘助手在后台持续守护应用自动切模式、系统通知与快捷键。"
                              FontSize="12" LineHeight="18" Foreground="{ThemeResource TextSecondaryBrush}" TextWrapping="Wrap" />
                 </StackPanel>
               </Button>

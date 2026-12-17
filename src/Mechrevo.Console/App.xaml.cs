@@ -1,5 +1,8 @@
 using System.Diagnostics;
+using System.IO;
+using System.IO.Pipes;
 using System.Runtime.InteropServices;
+using System.Text;
 using Mechrevo.Console.Services;
 using Mechrevo.Hardware.Core;
 using Microsoft.UI.Xaml;
@@ -58,6 +61,7 @@ public partial class App : Application
             uint msg = RegisterWindowMessageW(SandboxRuntime.NavigateWindowMessageName);
             int selfPid = Environment.ProcessId;
             string? selfPath = Environment.ProcessPath;
+            bool foundInstance = false;
 
             var existing = Process.GetProcessesByName("Mechrevo.Console");
             try
@@ -71,6 +75,7 @@ public partial class App : Application
                         try { otherPath = p.MainModule?.FileName; } catch { }
                         if (!string.Equals(otherPath, selfPath, StringComparison.OrdinalIgnoreCase)) continue;
                     }
+                    foundInstance = true;
                     if (p.MainWindowHandle != IntPtr.Zero)
                     {
                         PostMessageW(p.MainWindowHandle, msg, new IntPtr(pageCode), IntPtr.Zero);
@@ -82,6 +87,22 @@ public partial class App : Application
             {
                 foreach (var p in existing) p.Dispose();
             }
+
+            // 常驻到托盘的实例窗口已隐藏，MainWindowHandle 为 0，只能靠 Wake 管道唤起。
+            if (foundInstance) TryWakeHiddenInstanceViaPipe(pageCode == 1);
+        }
+        catch { }
+    }
+
+    private static void TryWakeHiddenInstanceViaPipe(bool bluetooth)
+    {
+        try
+        {
+            using var client = new NamedPipeClientStream(".", TrayResidentBridge.PipeName, PipeDirection.Out, PipeOptions.None);
+            client.Connect(600);
+            using var writer = new StreamWriter(client, new UTF8Encoding(false));
+            writer.WriteLine(bluetooth ? "bluetooth" : "show");
+            writer.Flush();
         }
         catch { }
     }

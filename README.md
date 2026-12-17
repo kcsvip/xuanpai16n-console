@@ -1,230 +1,256 @@
 <div align="center">
 
-<img src="docs/images/logo.png" alt="Mechrevo Console Logo" width="84" height="84" />
+<img src="docs/images/logo.png" alt="玄派16N 控制台 Logo" width="84" height="84" />
 
-# Mechrevo Console · 机械革命控制台
+# 玄派16N 控制台 · Xuanpai 16N Console
 
-**A fast, lightweight, open-source Windows 11 control center for Mechrevo (TongFang) gaming laptops — built with WinUI 3, .NET 8, and C++20.**
+**为玄派（METAPHYUNI）16N 实机适配并持续维护的开源 Windows 11 硬件控制台 —— WinUI 3 + .NET 8 + C++20。**
 
-Zero UAC prompts on launch, hardware-truth state initialization, custom fan curves, automatic game profile switching, MUX switch, battery health limits, display color calibration, and a unified Wireless Peripherals (Bluetooth + 2.4GHz USB) taskbar battery widget — **without uninstalling the stock OEM Control Center.**
+免 UAC 秒开、开机实态同步、自定义双风扇曲线、游戏自动切档、独显直连、电池养护、屏幕校色与无线外设任务栏实时电量；**无需卸载原厂组件**，随时一键完整还原。
 
 <p>
   <a href="https://github.com/kcsvip/xuanpai16n-console/releases/latest">
-    <img src="https://img.shields.io/github/v/release/kcsvip/xuanpai16n-console?style=flat-square&color=14B8A6&label=Release" alt="Latest Release" />
+    <img src="https://img.shields.io/github/v/release/kcsvip/xuanpai16n-console?style=flat-square&color=14B8A6&label=%E6%9C%80%E6%96%B0%E7%89%88%E6%9C%AC" alt="最新版本" />
   </a>
   <a href="https://github.com/kcsvip/xuanpai16n-console/releases">
-    <img src="https://img.shields.io/github/downloads/kcsvip/xuanpai16n-console/total?style=flat-square&color=0D9488&label=Downloads" alt="Total Downloads" />
+    <img src="https://img.shields.io/github/downloads/kcsvip/xuanpai16n-console/total?style=flat-square&color=0D9488&label=%E4%B8%8B%E8%BD%BD%E9%87%8F" alt="下载量" />
   </a>
   <a href="https://github.com/kcsvip/xuanpai16n-console/actions/workflows/release.yml">
-    <img src="https://img.shields.io/github/actions/workflow/status/kcsvip/xuanpai16n-console/release.yml?style=flat-square&label=Build" alt="Release Build Status" />
+    <img src="https://img.shields.io/github/actions/workflow/status/kcsvip/xuanpai16n-console/release.yml?style=flat-square&label=%E6%9E%84%E5%BB%BA%E7%8A%B6%E6%80%81" alt="构建状态" />
   </a>
-  <img src="https://img.shields.io/badge/Platform-Windows%2010%20%2F%2011%20x64-0078D6?style=flat-square" alt="Platform Windows 10/11 x64" />
-  <img src="https://img.shields.io/badge/Stack-WinUI%203%20%C2%B7%20.NET%208%20%C2%B7%20C%2B%2B20-512BD4?style=flat-square" alt="WinUI 3 .NET 8 C++20" />
+  <img src="https://img.shields.io/badge/%E7%B3%BB%E7%BB%9F-Windows%2010%20%2F%2011%20x64-0078D6?style=flat-square" alt="Windows 10/11 x64" />
+  <img src="https://img.shields.io/badge/%E6%8A%80%E6%9C%AF%E6%A0%88-WinUI%203%20%C2%B7%20.NET%208%20%C2%B7%20C%2B%2B20-512BD4?style=flat-square" alt="WinUI 3 .NET 8 C++20" />
   <a href="LICENSE">
-    <img src="https://img.shields.io/github/license/kcsvip/xuanpai16n-console?style=flat-square&color=22C55E" alt="MIT License" />
+    <img src="https://img.shields.io/github/license/kcsvip/xuanpai16n-console?style=flat-square&color=22C55E&label=%E5%BC%80%E6%BA%90%E5%8D%8F%E8%AE%AE" alt="MIT License" />
   </a>
 </p>
 
 <p>
-  <strong>English</strong> &nbsp;·&nbsp; <a href="README.zh-CN.md">简体中文</a>
+  <strong>简体中文</strong> &nbsp;·&nbsp; <a href="README.en.md">English</a>
   &nbsp;&nbsp;|&nbsp;&nbsp;
-  <a href="https://github.com/kcsvip/xuanpai16n-console/releases/latest"><strong>Download Latest Release</strong></a>
+  <a href="https://github.com/kcsvip/xuanpai16n-console/releases/latest"><strong>下载最新版</strong></a>
   &nbsp;·&nbsp;
-  <a href="#key-features">Features</a>
+  <a href="#核心功能一览">核心功能</a>
   &nbsp;·&nbsp;
-  <a href="#supported-hardware">Supported Devices</a>
+  <a href="#适用机型与安全保护">适用机型</a>
   &nbsp;·&nbsp;
-  <a href="#build-from-source">Build from Source</a>
+  <a href="#从源码自行编译">源码编译</a>
 </p>
 
 <br />
 
-<img src="docs/images/overview-dark.png" alt="Mechrevo Console Dark Mode Overview" width="100%" />
+<img src="docs/images/overview-dark.png" alt="玄派16N 控制台 · 暗黑模式首页总览" width="100%" />
 
 </div>
 
 ---
 
-## Why Mechrevo Console?
+## 这是什么
 
-Stock OEM laptop utilities are often heavy, slow to open, trigger UAC prompts on every launch, and leave multiple background processes running. **Mechrevo Console** is a clean-room open-source replacement engineered specifically for speed, hardware safety, and modern Windows 11 ergonomics.
+原厂自带的笔记本控制软件体积臃肿、启动频繁弹 UAC、后台常驻进程偏多，且很少针对单一机型做深度调校。**玄派16N 控制台**是在 [`XinLinYu/mechrevo-console`](https://github.com/XinLinYu/mechrevo-console)（同方 / Uniwill 公模机型控制台）基础上，**针对玄派 16N（主板代号 `MBAGM5XGOE`）逐项实测落地**的独立发布线：
 
-| Capability | Mechrevo Console (Open Source) | Stock OEM Control Center |
+- **作者 / 维护者**：`Kcs`（GitHub [@kcsvip](https://github.com/kcsvip)）
+- **当前版本**：`v1.1.11`
+- **本机适配状态**：`Verified`（兼容档案 `Profile = MBAGM5XGOE`）
+- **上游同步**：保留 `upstream` 远程，`tools\sync-upstream.ps1` 以 `merge --no-ff` 定期合并上游更新，本地定制与提交历史完整保留，**不使用 rebase 改写历史**
+
+| 对比维度 | 玄派16N 控制台（开源重构版） | 原厂控制台 |
 | :--- | :--- | :--- |
-| **Launch & Background Footprint** | Opens instantly with **no UAC prompt**; closing frees UI memory and keeps only a tiny tray helper | Heavy background daemons and frequent UAC / duplicate popups |
-| **Performance & Fan Curves** | 4 performance modes with per-model EC watt ceilings, live SmartAPC GPU power guardrails, CPU/GPU power & offset tuning, draggable dual fan curves with **`ApExist` handshake, full 16-point read-back verification, hardware rollback & 85°C safety floor** | Basic presets, rigid UI |
-| **Game Auto-Switching** | One-click import from **Steam, Epic, Ubisoft & EA** with real `.exe` icons; respects manual switches in-game and always restores pre-game mode on exit | Manual setup or missing |
-| **Wireless Peripherals & Taskbar** | Unified **Wireless Peripherals** view (Bluetooth Classic/BLE + 2.4GHz USB L1/L2 receivers, 10 vector SVGs + liquid wave orb) + **Windows taskbar battery widget** (6 styles, auto-avoidance, animated flyout) | Not available |
-| **Design & Experience** | Native WinUI 3 flat design, aluminum light-mode keyboard, reactive display canvas, theme-adaptive DPI-aware Lucide OSD, 240Hz Bezier motion with idle auto-pause, `Ctrl + K` search | Legacy UI |
-| **Safety & Reversibility** | **Hardware-truth initialization** (preserves live machine state on boot), honest three-state status (`Unavailable` / `Unsupported` / `View-Only`), unified privilege confirmation modal, **3-tier compatibility gate** with isolated authoritative consent & **zero-UAC bidirectional OEM handoff** | Requires manual uninstall / repair |
+| **启动与内存占用** | 点击直进**免弹 UAC**；关窗自动释放主界面内存，仅保留轻量托盘助手 | 多后台进程常驻，启动偏慢或反复弹窗 |
+| **性能与风扇调校** | 四档性能模式（动态读取本机 EC 功耗标定）、写前实时 SmartAPC 显卡功耗护栏、功耗墙微调、自由拖拽双风扇曲线与 **`ApExist` 握手 + 16 点全量回读校验、失败自动回滚与 85°C 高温转速兜底** | 预设较少，调节自由度有限 |
+| **游戏自动切档** | 一键导入 **Steam / Epic / Ubisoft / EA** 本地游戏并展示真实图标；游戏内允许手动切档，退出后自动还原启动前模式 | 需手动配置或缺失 |
+| **无线外设与任务栏电量** | 统一「**无线外设**」页（经典 / 低功耗蓝牙 + 2.4GHz USB 接收器 L1/L2 探测，10 类 SVG + 双层液体波浪球）+ **任务栏右侧电量挂件**（6 种样式、自动避让、动效浮窗） | 无此功能 |
+| **界面与操作体验** | 原生 WinUI 3 扁平视觉、日间铝感键盘、响应式校色画布、随主题自适应 DPI 的 Lucide OSD、240Hz GPU 动效（空闲自动降耗）与 `Ctrl + K` 秒搜 | 传统界面 |
+| **安全与可逆性** | **硬件实态初始化**（默认保持本机当前状态不覆写）、三态诚实状态（`暂未获取` / `当前机型不支持` / `仅可查看`）、统一提权二次确认弹窗、**三层适配门禁与独立权威授权**及 **免 UAC 双向运行权交接** | 卸载或恢复繁琐 |
 
 ---
 
-## Screenshots
+## 界面实景预览
 
-| Daytime Light Mode | Performance & Custom Fan Curves |
+| 日间浅色模式 | 性能调校与自定义风扇曲线 |
 | :---: | :---: |
-| ![Light Mode Overview](docs/images/overview-light.png) | ![Performance and Fan Curves](docs/images/performance-dark.png) |
-| **Keyboard RGB Preview & Dual-Scene Brightness** | **Display Presets & Factory Color Calibration** |
-| ![Keyboard Backlight](docs/images/lighting-dark.png) | ![Display Color Control](docs/images/display-dark.png) |
-| **Bluetooth Devices & Taskbar Battery Settings** | **Windows Taskbar Bluetooth Battery (6 Selectable Styles)** |
-| ![Bluetooth Taskbar Settings](docs/images/bluetooth-taskbar-dark.png) | ![Taskbar Bluetooth 6 Styles](docs/images/taskbar-styles-dark.png) |
+| ![日间浅色模式](docs/images/overview-light.png) | ![性能与散热](docs/images/performance-dark.png) |
+| **键盘背光实时预览与双场景亮度** | **显示观感预设与出厂校色** |
+| ![键盘背光](docs/images/lighting-dark.png) | ![显示与色彩](docs/images/display-dark.png) |
+| **蓝牙设备信息与任务栏电量配置** | **Windows 任务栏 6 种可选电量样式** |
+| ![蓝牙与任务栏配置](docs/images/bluetooth-taskbar-dark.png) | ![任务栏电量 6 种样式](docs/images/taskbar-styles-dark.png) |
 
 ---
 
-## Key Features
+## 核心功能一览
 
-- **Unified Overview Dashboard**: Real-time monitoring of performance mode, CPU/GPU temperatures, clocks & wattage, dual fan RPMs, battery health, keyboard backlight, and quick hardware toggles on a single glanceable screen.
-- **Performance & Thermal Control**: Switch between Office, Balanced, Turbo, and Custom modes plus One-Click Fan Boost, displaying real per-model EC watt targets and dynamic PL1/PL2/PL4/GPU TGP ceilings. Fine-tune CPU power limits, Intel/AMD TCC offset, AMD VRM current release (on confirmed AC), voltage offset (auto-gated on unsupported/AMD platforms), GPU clock/memory offsets, Dynamic Boost (guarded by **live pre-write SmartAPC validation** that rejects OEM/driver bound conflicts and stale caches), WhisperMode 2.0 with driver rollback, and independent or linked dual fan curves — with **`EC[1857]` `ApExist` handshake, auto-switch to Custom mode on curve edits, full 16-point read-back verification, and automatic EC rollback on write failure**.
-- **App & Game Profile Binding**:
-  - One-click **Import Platform Games** scans locally installed **Steam, Epic Games, Ubisoft Connect, and EA App** titles with real `.exe` icons, platform filters, and multi-executable selection.
-  - Also supports drag-and-drop `.exe`/`.lnk` files and running app selection.
-  - Automatically switches to your chosen performance profile when a game launches, respects manual mode changes while playing, and **reliably restores your pre-game baseline mode** once all bound games exit — with native Windows toast notifications.
-- **Wireless Peripherals & Windows Taskbar Battery Widget**:
-  - Unified **Wireless Peripherals** dashboard supporting **Bluetooth Classic / BLE** and **2.4GHz USB wireless receivers** (L1 presence + L2 cross-process HID protocol battery probing with named mutex isolation), strictly aligned with authoritative Windows link channels to eliminate ghost BLE connections, plus event-driven discovery and short-sleep grace tracking.
-  - Displays category, manufacturer, model, firmware, signal, and TWS multi-cell Left/Right/Case battery with tailored minimalist SVGs across **10 device categories** and a GPU **dual-layer interleaved liquid wave** charging orb.
-  - **Windows Taskbar Battery Strip**: Pins cleanly to the left of the Windows taskbar overflow chevron (`^`), automatically cascading left past existing third-party icons with zero overlap. Offers **6 selectable styles**, an animated flat quick flyout with vector arrow centered above the clicked icon, fullscreen auto-hide, and theme-adaptive DPI-aware Lucide OSD overlays.
-- **Keyboard Backlight**: Interactive full-size keyboard preview (with machined aluminum aesthetic in Light mode) supporting Static, Breathing, Rainbow, and Timed Cycle effects, **separate AC & Battery brightness memory**, plus lid-close and idle auto-off power saving.
-- **Battery Health Protection**: Choose `100% Full`, `80% Balanced`, `60% Longevity`, or custom charge start/stop thresholds to preserve battery lifespan during long plugged-in sessions.
-- **Display & Color Management**: Reactive display calibration canvas with 7 real-time visual presets (Standard, Vibrant, Reading, Video, Low Blue Light, Cinema, Photo), live color temperature/vibrance/contrast/gamma/RGB tuning, and one-click factory ICC color calibration loading synchronized with live Windows WCS/GDI32 state.
-- **General & MUX Switch**: Supports both **Intel and AMD MUX** codecs with Session-1 internal-panel `QueryDisplayConfig` topology caching and 3-dimension MUX state separation (current active internal output / pending reboot target / software switch capability, showing `View-Only` with BIOS guidance when firmware does not expose software switching). Actions that genuinely require elevated hardware service privileges trigger a **unified secondary-confirmation modal** (Enable Takeover / Relaunch as Administrator / Cancel) instead of forcing manual restarts. Also manages Win-key lock, Precision TouchPad, verified read-back USB sleep charging, Fn-lock, AC recovery, webcam, hardware OSD overlay, and instant display off via atomic field-level patches.
-- **Hardware-Truth Initialization, Zero-UAC Bidirectional Handoff, Safety & Deep Diagnostics**:
-  - **True Hardware State Initialization**: Cold launch synchronizes live EC, UEFI, WCS ICC, GDI32 Gamma, and OS settings directly; the elevated service defaults to **Keep Current Machine State** on boot rather than overwriting EC modes, and every hardware card honestly distinguishes `Unavailable (Retryable)`, `Unsupported`, and `View-Only`.
-  - **Zero-UAC Bidirectional OEM Handoff**: Once lossless takeover is configured, **Complete Exit** or turning off **AutoStart** safely write-locks EC channels, releases `ApExist`, and hands control back to OEM services (`GCUBridge`) with verified port/PID readiness; reopening Mechrevo Console silently re-acquires control with zero UAC prompts and strict single-writer EC exclusivity.
-  - **Three-Tier Hardware Compatibility Gate & Authoritative Consent Store**: Dynamically reads the real PC model & panel; verified models unlock immediately, other Mechrevo / TongFang laptops store **Experimental Compatibility Mode** authorization in an isolated, cross-process locked authoritative consent record (`console-state.json.consent.json`) that never grants hardware writes from legacy mirrors or rollback backups, and unrelated PCs remain strictly locked.
-  - **One-Click Privacy-Sanitized Deep Diagnostics & Runtime Log**: Read-only, zero-write diagnostics capture OEM capability matrices, validated UEFI `Win32Error` + candidate variables, pure-managed PE export lists of OEM native modules (no DLL execution), `root\WMI` OEM ACPI classes, EC baselines, GPU TGP bounds, active GPU/display topology, and HID VID/PIDs with zero personal identifiers; complemented by a cross-session 2 MB rolling `runtime.log` for tracing handoff, MUX, fan, and guardrail transitions.
-  - **Thermal Floor & Live Battery Guardrail**: Enforces a minimum fan curve floor above 85°C, validates live Win32 `GetSystemPowerStatus` (fail-closed on battery or unknown power state) across power limits, temperature limits, and fan curves, and rolls back automatically after unexpected power loss or crash.
+- **首页总览**：一屏掌握整机运行模式、处理器与显卡实时状态、双风扇转速、电池健康、键盘灯效及常用快捷开关；标题栏动态显示本机真实型号。
+- **性能与散热**：办公静音、智能均衡、狂暴性能、自定义四档切换与一键强冷，动态展示本机 EC 出厂功率标定与 PL1/PL2/PL4/GPU TGP 上限；提供处理器功耗墙、温度墙偏移（Intel TCC）、AMD VRM 电流释放（仅确认插电时）、核心电压微调（**AMD 等不支持机型自动标注「当前机型不支持」**）、显卡频偏 / 动态加速（内置**写前实时 SmartAPC 校验**，拒绝 OEM 与驱动上限冲突或陈旧缓存）、带驱动失败回滚的 WhisperMode 2.0，以及自由拖拽节点的独立 / 联动双风扇曲线 —— 内置 **`EC[1857]` `ApExist` 握手接管、拖动曲线自动切换自定义模式、16 点全量回读校验与写入失败自动回滚**。
+- **应用绑定与一键导入平台游戏**：
+  - 内置「**导入平台游戏**」，自动识别本机已安装的 **Steam、Epic、Ubisoft Connect、EA** 游戏并显示真实 `.exe` 图标，支持按平台筛选与多候选主进程切换。
+  - 同时支持拖入 `.exe` / 桌面快捷方式（`.lnk`）或从运行中程序快速添加。
+  - 打开绑定游戏自动切入高性能模式（游戏期间允许手动切档、不抢控），所有绑定游戏退出后**一律还原至启动前模式**，并弹出原生 Windows 通知。
+- **无线外设与 Windows 任务栏实时电量**：
+  - 「**无线外设**」一级模块统一支持**经典 / 低功耗蓝牙**与 **2.4GHz USB 无线接收器**（L1 在线识别 + L2 跨进程命名互斥 HID 电量探测），以 Windows 权威链路为准，规避已断开 BLE 外设误报在线的幽灵连接，并内置事件驱动发现与短休眠宽限保持。
+  - 展示设备类型、品牌型号、固件版本、信号及真无线耳机分仓电量，绘制 10 类极简设备 SVG 轮廓，详情页配备圆圈内**双层交错液体波浪**充电动画。
+  - **任务栏右侧电量条**：固定展示在「展开后台图标（`^`）」左侧并自动左避让第三方图标；提供 **6 种可选样式**、带矢量指示箭头的扁平动效浮窗、全屏自动隐藏，搭配随主题自适应 DPI 的 Lucide 快捷 OSD 浮层。
+- **键盘背光**：全尺寸键盘实时预览（日间模式采用金属铝感视觉），支持常亮、呼吸、彩虹流光、定时轮播，**插电与用电池两套亮度分开记忆**，支持合盖睡眠或闲置自动熄灯省电。
+- **电池养护**：`100% 满充`、`80% 均衡`、`60% 长寿` 三档健康模式及自定义充放电上下限，长期插电办公也能延缓电芯老化。
+- **显示与色彩**：响应式色彩校准画布，内置标准、鲜艳、网页阅读、影音视频、护眼低蓝光、影院、摄影修图 7 套预设，支持色温、鲜艳度、对比度、伽马与三原色实时微调，并同步 Windows WCS ICC / GDI32 Gamma 真实状态。
+- **常规与显卡（MUX）**：同时兼容 **Intel 与 AMD 平台独显直连编码**，通过 Session 1 内屏活动路径（`QueryDisplayConfig`）拓扑持久化缓存，将「当前内屏输出 / 待重启目标 / 软件切换能力」三元分离（固件未暴露软件切换接口时诚实展示「**仅可查看**」并附 BIOS 调整指引）；需要更高权限时弹出**统一二次确认提权弹窗**（开启独立接管 / 仅本次以管理员身份重启 / 取消），无需手动关开。同时以字段级原子补丁管理 Win 键锁定、触控板开关、写后回读校验的关机 USB 供电、Fn 功能锁、通电自动开机、摄像头、快捷键 OSD 与一键息屏。
+- **硬件实态初始化、免 UAC 双向交接、安全护栏与深度诊断**：
+  - **全量硬件实态初始化**：冷启动同步真实 EC、UEFI、WCS ICC、GDI32 Gamma 与系统开关状态；后台服务开机默认「**保持本机当前状态**」而不擅自覆写；各硬件项区分「暂未获取（可重试）」「当前机型不支持」与「仅可查看」。
+  - **免 UAC 双向运行权交接**：完成一次无损接管后，**彻底退出**或关闭「开机自启」会先锁定本方 EC 写入、释放 `ApExist` 并经端口 / PID 核验交还原厂后台服务；再次打开本软件时后台服务免 UAC 静默接管，全程单写入者互斥，失败可原子回滚核验。
+  - **三层机型适配门禁与独立权威授权**：动态识别本机真实型号与面板，已实机验证机型（如本机 `MBAGM5XGOE`）直接放行；其他同方系机型的**试验性兼容模式**授权独立存放于跨进程互斥锁保护的权威文件（`console-state.json.consent.json`），不因普通配置保存或旧备份恢复而重新授信；非适配电脑自动锁定全部功能与后台服务。
+  - **一键去敏深度诊断与结构化运行日志**：严格只读、零写入采集原厂能力矩阵、结构校验后的 UEFI `Win32Error` 及候选变量、纯托管 PE 导出表（零 DLL 加载）、`root\WMI` 原厂 ACPI 类、EC 基线、显卡真实功耗墙与活跃 GPU / 显示拓扑，自动剥离用户名、序列号、UUID、MAC 等隐私信息，并附带 8 项实测清单；配套跨会话 2 MB 滚动日志 `runtime.log` 记录交接、MUX、风扇与护栏状态跃迁。
+  - **高温兜底 & 离电保护 & 异常自愈**：85°C 以上强制保障风扇安全转速底线；写前直查 Win32 `GetSystemPowerStatus` 实施离电 / 未知供电 Fail-Closed 保护（覆盖功耗、温度墙与风扇曲线）；异常断电或蓝屏重启后自动回退稳妥默认配置。
 
 ---
 
-## Supported Hardware
+## 适用机型与安全保护
 
 > [!IMPORTANT]
-> **Currently, only the Mechrevo Kuangshi 16 Pro (`GM6PQ7X`) has been fully adapted and verified end-to-end on physical hardware.** Other Mechrevo models can be tested via Experimental Compatibility Mode — please review the details below before use.
+> **本项目以玄派 16N（`MBAGM5XGOE`）为唯一实机验证机型**，其余机型请在试验性兼容模式下使用并先阅读下方说明。
 
-### 1. Fully Verified Hardware Configuration
+### 1. 实机验证配置（玄派 16N）
 
-| Component | Verified Hardware (Mechrevo Kuangshi 16 Pro) |
+| 硬件维度 | 实测配置 |
 | :--- | :--- |
-| **Model / Chassis** | Mechrevo Kuangshi 16 Pro (`GM6PQ7X` / TongFang chassis · EC `ProjectId = 16`) |
-| **Processor** | Intel Core i9-13900HX (PL1/PL2/PL4 power limits, TCC offset & core voltage offset verified) |
-| **Discrete GPU** | NVIDIA GeForce RTX 4070 Laptop GPU (115W cTGP + 25W Dynamic Boost, MUX switch, clock offsets, thermal limit & WhisperMode 2.0 verified) |
-| **Built-in Display** | 16" 2560 × 1600 · 240Hz (`BOE0A3B`, factory ICC calibration & real-time color presets verified) |
-| **Cooling & Fans** | Dual-fan RAM Fan 1.5 (16-point curves + 85°C safety floor + One-Click Fan Boost) |
-| **Keyboard & Battery** | Single-zone EC RGB keyboard (dual AC/DC brightness) · 3-tier & custom charge limits (62.32 Wh) |
-| **Hardware Channels** | Stock `UWACPIDriver` kernel driver + BIOS WMI + UEFI `UniWillVariable` + NVAPI |
+| **机型 / 主板代号** | 玄派 16N（`METAPHYUNI MetamechBook`）· 主板 `MBAGM5XGOE` · EC `ProjectId = 16` |
+| **处理器** | AMD Ryzen 7 7840HS（集成 Radeon 780M） |
+| **独立显卡** | NVIDIA GeForce RTX 4060 Laptop GPU（独显直连 MUX，支持软件切换） |
+| **内置屏幕** | 16 英寸 · 面板 `BOE 0C8B` · 当前生效 2560 × 1080 @ 120Hz |
+| **内存** | 32GB（系统可用 31.3GB） |
+| **电池** | 设计充满容量 62.32 Wh，支持三档 / 自定义充电上限 |
+| **固件** | BIOS `N.1.26STD00` · EC `1.32` |
+| **兼容档案** | `Tier = Verified` · `Profile = MBAGM5XGOE` · 作者 `Kcs` |
 
-### 2. Other Mechrevo Models: Experimental Compatibility Mode
+> [!NOTE]
+> **AMD 平台差异**：核心电压微调、Intel TCC 温度墙等 Intel 专属项在 AMD 机型上会自动标注「当前机型不支持」并禁用写入；MUX 走 AMD 编码，并在固件未开放软件切换时诚实展示「仅可查看」。
 
-- **Eligible Models**: Other **TongFang / Uniwill** Mechrevo laptops (e.g., Aurora X / 极光 X, JiaoLong / 蛟龙, YaoShi / 耀世, YiLong / 翼龙, WuJie / 无界) with the stock OEM ACPI driver or Control Center environment intact.
-- **How to Try**: On first launch, the app detects the real model name and offers **Enable Experimental Compatibility Mode**. All safety guardrails (85°C thermal floor, battery power lock, crash rollback) stay active, and you can revoke or restore the stock OEM console in one click inside **My Device**.
-- **Expectations**: Intel dual-fan models sharing the same TongFang EC protocol (such as Aurora X) typically work well out of the box. As of `v1.4.0`, AMD platforms (such as JiaoLong / 蛟龙) also benefit from AMD MUX encoding, Session-1 internal-panel display topology caching (`View-Only` when BIOS does not expose software MUX), AMD TCC/VRM power handling, live SmartAPC GPU power guardrails, RAM Fan 1.5 `ApExist` custom curve activation with 16-point read-back verification, zero-UAC bidirectional OEM handoff, and automatic voltage-offset gating; models with USB HID 4-zone/per-key RGB keyboards or tri-fan/liquid cooling may still need targeted model profiles.
-- **Upgrade Note (from `v1.3.0`)**: Starting in `v1.4.0`, Experimental Compatibility Mode authorization is stored in a dedicated authoritative file (`console-state.json.consent.json`). Users upgrading from `v1.3.0` on unverified models simply confirm Experimental Compatibility Mode once after upgrading; all ordinary settings, fan curves, and game bindings are preserved automatically.
-- **Unrelated PCs**: Launching on non-Mechrevo / non-TongFang PCs automatically locks all controls and background services.
+### 2. 其他同方 / Uniwill 机型：试验性兼容模式
 
-### 3. Reporting Issues or Requesting New Model Adaptation (Diagnostic Report First!)
+- **支持范围**：与玄派 16N 同源的 **TongFang / Uniwill** 公模机型（含机械革命旷世、极光、蛟龙、耀世、翼龙、无界等），需保留原厂 ACPI 驱动或原厂控制台环境。
+- **开启方式**：首次打开自动识别真实型号，提示「检测到同品牌未验证机型」，点击**「知悉风险并开启试用」**即可解锁；85°C 高温底线、离电保护与异常回滚全程生效，随时可在「我的设备」中关闭或一键恢复原厂控制台。
+- **兼容性预期**：同源 Intel + 双风扇机型核心功能大多可直接运行；AMD 平台已支持 AMD MUX 编码、Session 1 内屏拓扑缓存、TCC / VRM 功耗策略、SmartAPC 显卡功耗护栏与 `ApExist` 16 点回读验证；USB HID 四区 / 单键 RGB 键盘、三风扇 / 水冷等特型硬件仍需结合诊断报告逐项适配。
+- **非同方电脑自动保护**：在非同方 / Uniwill 电脑上运行会自动锁定全部功能与后台服务。
+
+### 3. 遇到问题或申请适配新机型？请先提交诊断报告
 
 > [!TIP]
-> **If you encounter an issue or want your Mechrevo model officially adapted, please attach a diagnostic report BEFORE describing the issue:**
-> 1. Click **Copy Diagnostics** in the startup prompt or under **My Device → Adaptation Diagnostics**.
-> 2. Follow the in-app prompt to **Enable Takeover & Copy Full Report** or **Relaunch as Administrator & Auto-Copy** (strictly read-only — never modifies hardware settings, and automatically strips usernames, serial numbers, UUIDs, and MAC addresses).
-> 3. Open a [GitHub Issue](https://github.com/kcsvip/xuanpai16n-console/issues), paste the full report, check off the built-in **8-item verification checklist**, and describe what worked or didn't work.
+> 一份完整的深度诊断报告是排查与适配的唯一可靠依据，请先导出报告再描述问题：
+> 1. 在启动提示窗或「**我的设备 → 适配诊断**」中点击「**复制诊断信息**」；
+> 2. 按引导选择「**启用独立接管并复制完整报告**」或「**以管理员身份重新打开并自动复制**」（全程只读、不改动硬件，自动隐去隐私信息）；
+> 3. 前往 [GitHub Issues](https://github.com/kcsvip/xuanpai16n-console/issues) 新建反馈，粘贴报告、勾选报告末尾的 **8 项功能实测清单**，并补充具体问题。
 
-### 4. Keep Stock ACPI Driver Intact (100% Lossless Takeover)
+### 4. 保留原厂驱动 & 无损接管
 
-- Do **not** uninstall the stock Mechrevo ACPI driver or OEM Control Center beforehand. Mechrevo Console performs a **snapshot-based lossless takeover** that cleanly suppresses all OEM UWP / Run / Scheduled Task / Startup entries (so the stock app will not pop up after reboot) and can restore the original OEM setup 100% in one click anytime.
+- 请**不要**提前卸载原厂 ACPI 驱动或原厂控制台 —— 本软件采用**快照式无损接管**，自动暂停原厂服务并屏蔽其 UWP / 注册表 / 计划任务 / 启动项自启（重启后不会弹回失效的原厂界面），同时保留全部原厂文件，随时可在「我的设备」或卸载时一键完整还原。
 
 ---
 
-## Quick Start
+## 下载与安装
 
-### Option 1: Official Windows Installer (Recommended)
+### 方式一：Windows 安装程序（推荐）
 
-Download **`Xuanpai16N-Console-Setup-vX.Y.Z-x64.exe`** from [GitHub Releases](https://github.com/kcsvip/xuanpai16n-console/releases/latest) and run it:
+前往 [Releases](https://github.com/kcsvip/xuanpai16n-console/releases/latest) 下载 **`Xuanpai16N-Console-Setup-v1.1.11-x64.exe`** 运行即可：
 
-- **Built-in Auto-Updater**: Checks GitHub Releases on launch, downloads updates silently in the background, verifies **SHA-256 checksums**, and lets you upgrade in one click from the top-left badge.
-- **Smart In-Place Upgrade**: Automatically stops running instances/services and upgrades cleanly while preserving your personal settings, fan curves, and game bindings.
-- **100% Lossless Restore**: Restore the original OEM Control Center anytime from **My Device** inside the app or by uninstalling from Windows **Installed Apps**.
+- **内置自动更新**：启动时查询本仓库 `releases/latest`，后台静默下载并完成 **SHA-256 完整性校验**，左上角亮起升级微标一键安装。
+- **智能覆盖安装**：已安装旧版时自动停用旧进程与服务并覆盖升级，完整保留个人偏好、风扇曲线与应用绑定。
+- **随时一键还原原厂控制台**：可在「我的设备」中还原，或在 Windows「已安装的应用」中卸载时自动恢复原厂服务。
 
-> A portable build (`Xuanpai16N-Console-Portable-vX.Y.Z-win-x64.zip`) and `SHA256SUMS.txt` are also provided on every release.
+> 每次发布同时提供免安装便携包 `Xuanpai16N-Console-Portable-vX.Y.Z-win-x64.zip` 与 `SHA256SUMS.txt` 校验文件，可用 `certutil -hashfile <文件名> SHA256` 核对。
 
-### Option 2: Manual Takeover / Restore Scripts
+### 方式二：手动接管 / 还原脚本
 
 ```powershell
-# Enable full hardware control (Run as Administrator)
+# 启用完整硬件控制（请以管理员身份运行）
 powershell -ExecutionPolicy Bypass -File .\tools\Install-Takeover.ps1
 
-# Restore original OEM Control Center anytime (Run as Administrator)
+# 随时一键还原回原厂控制台（请以管理员身份运行）
 powershell -ExecutionPolicy Bypass -File .\tools\Restore-OriginalConsole.ps1
 ```
 
-User settings, game bindings, logs, and update caches are stored in `C:\ProgramData\MechrevoConsole` (override via environment variable `MECHREVO_CONSOLE_DATA_DIR`).
+个人偏好、应用绑定规则、更新缓存与运行日志默认保存在 `C:\ProgramData\MechrevoConsole`（可通过环境变量 `MECHREVO_CONSOLE_DATA_DIR` 自定义）。
 
 ---
 
-## Build from Source
+## 从源码自行编译
 
-### Prerequisites
+### 环境要求
 
-- Windows 10 (19041+) or Windows 11 (`x64`)
+- Windows 10（19041+）或 Windows 11（`x64`）
 - [.NET 8 SDK (x64)](https://dotnet.microsoft.com/download/dotnet/8.0)
-- `clang++` from LLVM-MinGW or MSYS2 UCRT64 (in `PATH`, or via `$env:MECHREVO_CLANGXX`), or Visual Studio C++ Desktop Build Tools (`cl.exe`)
+- LLVM-MinGW 或 MSYS2 UCRT64 的 `clang++`（加入 `PATH`，或通过 `$env:MECHREVO_CLANGXX` 指定），或 Visual Studio C++ 桌面构建工具（`cl.exe`）
 
 ```powershell
-# 1. Build C++20 native hardware bridge DLL
+# 1. 编译底层 C++20 原生硬件桥接库
 powershell -ExecutionPolicy Bypass -File .\src\Mechrevo.Hardware.Native\build-native.ps1
 
-# 2. Build solution and run all unit tests
+# 2. 编译整个解决方案并运行单元测试
 dotnet build .\MechrevoConsole.sln -c Release -p:Platform=x64
 dotnet test .\tests\Mechrevo.Hardware.Tests\Mechrevo.Hardware.Tests.csproj -c Release -p:Platform=x64
 
-# 3. Publish standalone binaries to .\app\
+# 3. 发布为独立运行的整套程序（默认输出到 .\app\）
 dotnet publish .\src\Mechrevo.Service\Mechrevo.Service.csproj -c Release -p:Platform=x64 -o .\app\Service
 dotnet publish .\src\Mechrevo.TrayOsd\Mechrevo.TrayOsd.csproj -c Release -p:Platform=x64 -o .\app\TrayOsd
 dotnet publish .\src\Mechrevo.Console\Mechrevo.Console.csproj -c Release -p:Platform=x64 -o .\app\Console
 ```
 
-<details>
-<summary><strong>Developer Documentation & Project Architecture (Click to expand)</strong></summary>
+打包安装程序与发布资产：
 
-- [Domain Glossary (`GLOSSARY.md`)](GLOSSARY.md)
-- [GM6PQ7X Hardware Protocol & Register Reference](docs/architecture/hardware-protocol-reference.md)
-- [Wireless Peripheral Protocol Reference](docs/architecture/wireless-peripheral-protocol-reference.md)
-- Architecture Decision Records (ADRs):
-  - [ADR-0001: Independent Hardware Control Engine](docs/adr/0001-independent-hardware-engine.md)
-  - [ADR-0002: Hybrid WinUI 3 + C++20 Stack & 3-Process Topology](docs/adr/0002-hybrid-winui3-and-split-service-topology.md)
-  - [ADR-0003: Session 0/1 Boundary & Process-Lifecycle App Binding](docs/adr/0003-session-boundary-and-app-binding.md)
-  - [ADR-0004: Cross-Session Shared Runtime Data Directory](docs/adr/0004-cross-session-runtime-paths.md)
-  - [ADR-0005: Inno Setup 6 Packaging & GitHub Releases Auto-Update](docs/adr/0005-installer-and-auto-update-architecture.md)
-  - [ADR-0006: Safe Hardware Write Routing & Bounded Platform Game Discovery](docs/adr/0006-hardware-write-safety-and-bounded-game-import.md)
-  - [ADR-0007: Compatibility Gate, Non-Blocking Bluetooth Observer & Unified Exit Restore](docs/adr/0007-compatibility-gate-bluetooth-observer-and-binding-restore.md)
-  - [ADR-0008: Zero-Injection Taskbar Bluetooth Battery Widget & Bidirectional Sync](docs/adr/0008-taskbar-bluetooth-battery-widget.md)
-  - [ADR-0009: Three-Tier Compatibility Gate, Experimental Mode & Snapshot Lossless Takeover](docs/adr/0009-tiered-compatibility-and-snapshot-takeover.md)
-  - [ADR-0010: Three-Channel Native Bluetooth Observation, Atomic State & Complete Shutdown](docs/adr/0010-resilient-bluetooth-observation-atomic-state-and-complete-shutdown.md)
-  - [ADR-0011: Unified Wireless Peripheral Observer & L1/L2 USB Receiver Tiers](docs/adr/0011-unified-wireless-peripheral-observer-and-usb-receiver-tiers.md)
-  - [ADR-0012: Event-Driven Wireless Discovery, Short-Sleep Grace & Taskbar Resilience](docs/adr/0012-wireless-event-discovery-grace-and-taskbar-resilience.md)
-  - [ADR-0013: Experimental Consent Authority, Locked Read-Only Device Info & Variable UEFI MUX](docs/adr/0013-experimental-consent-authority-and-variable-uefi-mux.md)
-  - [ADR-0014: Hardware-Truth Init, Authoritative BLE Link, Fan `ApExist` Handshake & Dual-Track Elevation](docs/adr/0014-hardware-truth-init-ble-authority-and-apexist-fan.md)
-  - [ADR-0015: Zero-UAC Bidirectional OEM Handoff, Session-1 Display Topology Caching & Live Battery Guardrails](docs/adr/0015-zero-uac-bidirectional-oem-handoff.md)
+```powershell
+powershell -ExecutionPolicy Bypass -File .\tools\Build-ReleaseArtifacts.ps1
+powershell -ExecutionPolicy Bypass -File .\tools\Publish-Release.ps1
+```
+
+<details>
+<summary><strong>开发者文档与项目结构（点击展开）</strong></summary>
+
+- [项目术语表 (`GLOSSARY.md`)](GLOSSARY.md)
+- [同方 / Uniwill 底层硬件协议与寄存器参考](docs/architecture/hardware-protocol-reference.md)
+- [无线外设底层观测与 USB 接收器协议参考](docs/architecture/wireless-peripheral-protocol-reference.md)
+- 架构设计记录：
+  - [ADR-0001：独立硬件控制引擎](docs/adr/0001-independent-hardware-engine.md)
+  - [ADR-0002：WinUI 3 + C++20 混合技术栈与三进程拆分](docs/adr/0002-hybrid-winui3-and-split-service-topology.md)
+  - [ADR-0003：Session 0/1 执行边界与进程生命周期应用绑定](docs/adr/0003-session-boundary-and-app-binding.md)
+  - [ADR-0004：跨会话共享运行时数据目录](docs/adr/0004-cross-session-runtime-paths.md)
+  - [ADR-0005：Inno Setup 6 分发与 GitHub Releases 后台预下载升级架构](docs/adr/0005-installer-and-auto-update-architecture.md)
+  - [ADR-0006：硬件安全写入分流与受控平台游戏发现边界](docs/adr/0006-hardware-write-safety-and-bounded-game-import.md)
+  - [ADR-0007：机型适配门禁、非阻塞蓝牙观测与统一绑定退出还原](docs/adr/0007-compatibility-gate-bluetooth-observer-and-binding-restore.md)
+  - [ADR-0008：任务栏电量条零注入浮层架构与跨进程偏好同步](docs/adr/0008-taskbar-bluetooth-battery-widget.md)
+  - [ADR-0009：三层机型适配门禁、试验性兼容模式与快照式无损接管](docs/adr/0009-tiered-compatibility-and-snapshot-takeover.md)
+  - [ADR-0010：三通道原生蓝牙观测、原子配置防丢与全进程彻底退出](docs/adr/0010-resilient-bluetooth-observation-atomic-state-and-complete-shutdown.md)
+  - [ADR-0011：统一「无线外设」只读观测、L1/L2 双层 USB 接收器协议与三态诚实连接](docs/adr/0011-unified-wireless-peripheral-observer-and-usb-receiver-tiers.md)
+  - [ADR-0012：无线外设事件驱动发现、短休眠宽限保持与任务栏浮层稳定性](docs/adr/0012-wireless-event-discovery-grace-and-taskbar-resilience.md)
+  - [ADR-0013：试验性兼容授权单一权威、锁定态只读设备页与变长 UEFI MUX 安全写入](docs/adr/0013-experimental-consent-authority-and-variable-uefi-mux.md)
+  - [ADR-0014：硬件实态初始化、蓝牙权威链路优先、风扇 `ApExist` 接管与双轨提权](docs/adr/0014-hardware-truth-init-ble-authority-and-apexist-fan.md)
+  - [ADR-0015：免 UAC 双向运行权交接、Session 1 拓扑持久化缓存与离电护栏对齐](docs/adr/0015-zero-uac-bidirectional-oem-handoff.md)
 
 ```text
 src/
-├── Mechrevo.Console/          # WinUI 3 desktop UI application
-├── Mechrevo.TrayOsd/          # Lightweight tray daemon, OSD overlay & taskbar Bluetooth battery widget
-├── Mechrevo.Service/          # Elevated Windows service for boot mode restore & low-level hardware I/O
-├── Mechrevo.Hardware.Core/    # Hardware engines, compatibility gate, Bluetooth service, taskbar geometry & app binding
-├── Mechrevo.Hardware.Native/  # C++20 native driver & UEFI bridge library
-├── Mechrevo.Controls/         # Win2D custom gauges, liquid wave battery orb & vector device illustrations
-├── Mechrevo.Motion/           # 240Hz GPU Cubic-Bezier motion system
-└── Mechrevo.Contracts/        # Shared cross-process IPC models & preferences contracts
+├── Mechrevo.Console/          # WinUI 3 主界面程序
+├── Mechrevo.TrayOsd/          # 轻量托盘常驻助手、OSD 浮窗与任务栏电量挂件
+├── Mechrevo.Service/          # 后台硬件服务（开机模式恢复与底层读写）
+├── Mechrevo.Hardware.Core/    # 硬件控制逻辑、适配门禁、蓝牙采集、任务栏避让与应用绑定
+├── Mechrevo.Hardware.Native/  # C++20 原生驱动与固件桥接库
+├── Mechrevo.Controls/         # Win2D 仪表控件、液体波动电量球与矢量设备图
+├── Mechrevo.Motion/           # 240Hz GPU 贝塞尔动效系统
+└── Mechrevo.Contracts/        # 跨进程数据与通信契约
 ```
 
 </details>
 
 ---
 
-## Contributing & License
+## 版本记录
 
-Contributions, bug reports, UI polish ideas, and new Mechrevo / TongFang model compatibility reports are welcome! If you find this project helpful, consider giving it a **Star** to help more laptop users discover it.
+| 版本 | 要点 |
+| :--- | :--- |
+| `v1.1.11` | 发布产物统一为 `Xuanpai16N-Console-*` 命名；修复内屏 MUX 状态在部分机型被误判为「未知」的问题 |
+| `v1.1.10` | 独显直连状态显示修正、图标与标题统一为玄派品牌 |
+| `v1.0.x` | 玄派 16N 首轮实机适配：品牌、图标、机型档案与更新源切换 |
 
-Licensed under the [MIT License](LICENSE).
+---
+
+## 参与贡献与开源协议
+
+欢迎提交 Issue、功能建议、界面改进与更多机型适配 PR。如果这个项目对你有帮助，点一颗 **Star** 就是最实在的支持。
+
+- 上游项目：[`XinLinYu/mechrevo-console`](https://github.com/XinLinYu/mechrevo-console)，本项目的硬件控制引擎与界面设计源自该开源工程，在此致谢。
+- 本项目基于 [MIT License](LICENSE) 开源。

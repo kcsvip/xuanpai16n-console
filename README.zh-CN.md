@@ -9,26 +9,26 @@
 打开免弹 UAC、关窗即释放内存，开机实态同步并一站式管理性能档位、自定义双风扇曲线、游戏自动切档、独显直连、键盘背光、电池养护、屏幕校色与 **无线外设（蓝牙 + 2.4GHz USB 接收器）任务栏实时电量** —— 而且**无需卸载原厂控制台**，随时一键完整还原。
 
 <p>
-  <a href="https://github.com/XinLinYu/mechrevo-console/releases/latest">
-    <img src="https://img.shields.io/github/v/release/XinLinYu/mechrevo-console?style=flat-square&color=14B8A6&label=%E6%9C%80%E6%96%B0%E7%89%88%E6%9C%AC" alt="最新版本" />
+  <a href="https://github.com/kcsvip/xuanpai16n-console/releases/latest">
+    <img src="https://img.shields.io/github/v/release/kcsvip/xuanpai16n-console?style=flat-square&color=14B8A6&label=%E6%9C%80%E6%96%B0%E7%89%88%E6%9C%AC" alt="最新版本" />
   </a>
-  <a href="https://github.com/XinLinYu/mechrevo-console/releases">
-    <img src="https://img.shields.io/github/downloads/XinLinYu/mechrevo-console/total?style=flat-square&color=0D9488&label=%E4%B8%8B%E8%BD%BD%E9%87%8F" alt="总下载量" />
+  <a href="https://github.com/kcsvip/xuanpai16n-console/releases">
+    <img src="https://img.shields.io/github/downloads/kcsvip/xuanpai16n-console/total?style=flat-square&color=0D9488&label=%E4%B8%8B%E8%BD%BD%E9%87%8F" alt="总下载量" />
   </a>
-  <a href="https://github.com/XinLinYu/mechrevo-console/actions/workflows/release.yml">
-    <img src="https://img.shields.io/github/actions/workflow/status/XinLinYu/mechrevo-console/release.yml?style=flat-square&label=%E6%9E%84%E5%BB%BA%E7%8A%B6%E6%80%81" alt="构建状态" />
+  <a href="https://github.com/kcsvip/xuanpai16n-console/actions/workflows/release.yml">
+    <img src="https://img.shields.io/github/actions/workflow/status/kcsvip/xuanpai16n-console/release.yml?style=flat-square&label=%E6%9E%84%E5%BB%BA%E7%8A%B6%E6%80%81" alt="构建状态" />
   </a>
   <img src="https://img.shields.io/badge/%E7%B3%BB%E7%BB%9F-Windows%2010%20%2F%2011%20x64-0078D6?style=flat-square" alt="Windows 10/11 x64" />
   <img src="https://img.shields.io/badge/%E6%8A%80%E6%9C%AF%E6%A0%88-WinUI%203%20%C2%B7%20.NET%208%20%C2%B7%20C%2B%2B20-512BD4?style=flat-square" alt="WinUI 3 .NET 8 C++20" />
   <a href="LICENSE">
-    <img src="https://img.shields.io/github/license/XinLinYu/mechrevo-console?style=flat-square&color=22C55E&label=%E5%BC%80%E6%BA%90%E5%8D%8F%E8%AE%AE" alt="MIT 开源协议" />
+    <img src="https://img.shields.io/github/license/kcsvip/xuanpai16n-console?style=flat-square&color=22C55E&label=%E5%BC%80%E6%BA%90%E5%8D%8F%E8%AE%AE" alt="MIT 开源协议" />
   </a>
 </p>
 
 <p>
   <a href="README.md">English</a> &nbsp;·&nbsp; <strong>简体中文</strong>
   &nbsp;&nbsp;|&nbsp;&nbsp;
-  <a href="https://github.com/XinLinYu/mechrevo-console/releases/latest"><strong>下载最新版</strong></a>
+  <a href="https://github.com/kcsvip/xuanpai16n-console/releases/latest"><strong>下载最新版</strong></a>
   &nbsp;·&nbsp;
   <a href="#核心功能一览">核心功能</a>
   &nbsp;·&nbsp;
@@ -128,7 +128,7 @@
 > **没有真机时，一份完整的深度诊断报告是精准适配和排查 Bug 的唯一可靠依据。遇到任何适配问题，请先导出并附上诊断报告，再描述具体问题：**
 > 1. 在启动提示窗或「**我的设备 → 适配诊断**」中点击「**复制诊断信息**」；
 > 2. 按弹窗引导优先选择「**启用独立接管并复制完整报告**」或「**以管理员身份重新打开并自动复制**」（全程仅作安全只读检测，不改动硬件，且自动隐去用户名、序列号、UUID、MAC 等隐私信息）；
-> 3. 前往 [GitHub Issues](https://github.com/XinLinYu/mechrevo-console/issues) 新建反馈，直接粘贴报告、勾选报告末尾的 **8 项功能实测清单**，再补充您遇到的具体问题。
+> 3. 前往 [GitHub Issues](https://github.com/kcsvip/xuanpai16n-console/issues) 新建反馈，直接粘贴报告、勾选报告末尾的 **8 项功能实测清单**，再补充您遇到的具体问题。
 
 ### 4. 保留原厂驱动 & 100% 无损接管
 
@@ -140,7 +140,7 @@
 
 ### 方式一：下载官方中文安装程序（推荐）
 
-前往 [GitHub Releases](https://github.com/XinLinYu/mechrevo-console/releases/latest) 下载最新版 **`MechrevoConsole-Setup-vX.Y.Z-x64.exe`** 运行即可：
+前往 [GitHub Releases](https://github.com/kcsvip/xuanpai16n-console/releases/latest) 下载最新版 **`MechrevoConsole-Setup-vX.Y.Z-x64.exe`** 运行即可：
 
 - **内置自动检查与后台静默下载更新**：启动主界面自动查询 GitHub 最新正式版，后台下载并完成 **SHA-256 完整性校验**，左上角亮起升级微标一键安装。
 - **智能覆盖安装与配置保留**：本机已安装旧版时自动停用旧进程与服务并**覆盖升级**，完整保留个人偏好、风扇曲线与应用绑定规则。

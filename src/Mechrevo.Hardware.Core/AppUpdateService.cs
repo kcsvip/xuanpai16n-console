@@ -112,8 +112,8 @@ public readonly record struct SemVersion(int Major, int Minor, int Patch, string
 /// </summary>
 public static class AppVersionInfo
 {
-    public const string GitHubOwner = "XinLinYu";
-    public const string GitHubRepo = "mechrevo-console";
+    public const string GitHubOwner = "kcsvip";
+    public const string GitHubRepo = "xuanpai16n-console";
     public const string GitHubRepoSlug = $"{GitHubOwner}/{GitHubRepo}";
     public const string GitHubProfileUrl = $"https://github.com/{GitHubOwner}";
     public const string GitHubRepoUrl = $"https://github.com/{GitHubOwner}/{GitHubRepo}";

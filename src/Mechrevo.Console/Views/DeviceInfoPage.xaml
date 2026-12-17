@@ -197,11 +197,11 @@
       <StackPanel Orientation="Horizontal" Spacing="10" VerticalAlignment="Center" HorizontalAlignment="Left">
         <Button x:Name="AuthorProfileBtn" Click="AuthorProfile_Click" Style="{StaticResource FlatLinkButtonStyle}"
                 Padding="6,4" Margin="-6,0,0,0"
-                ToolTipService.ToolTip="打开 XinLinYu 的 GitHub 主页">
+                ToolTipService.ToolTip="打开 kcsvip 的 GitHub 主页">
           <StackPanel Orientation="Horizontal" Spacing="6" VerticalAlignment="Center">
             <ctrl:LucideIcon Glyph="Github" IconSize="14" Foreground="{ThemeResource AccentTealBrush}" />
             <TextBlock Text="作者" FontSize="12" Foreground="{ThemeResource TextMutedBrush}" VerticalAlignment="Center" />
-            <TextBlock x:Name="AuthorNameText" Text="XinLinYu" FontSize="12.5" FontWeight="SemiBold" Foreground="{ThemeResource TextPrimaryBrush}" VerticalAlignment="Center" />
+            <TextBlock x:Name="AuthorNameText" Text="kcsvip" FontSize="12.5" FontWeight="SemiBold" Foreground="{ThemeResource TextPrimaryBrush}" VerticalAlignment="Center" />
             <ctrl:LucideIcon x:Name="AuthorArrowIco" Glyph="ArrowUpRight" IconSize="11.5" Foreground="{ThemeResource TextMutedBrush}" />
           </StackPanel>
         </Button>
@@ -214,7 +214,7 @@
               ToolTipService.ToolTip="在浏览器中打开 GitHub 项目主页">
         <StackPanel Orientation="Horizontal" Spacing="7" VerticalAlignment="Center">
           <ctrl:LucideIcon Glyph="Github" IconSize="13.5" Foreground="{ThemeResource TextPrimaryBrush}" />
-          <TextBlock x:Name="GitHubRepoSlugText" Text="XinLinYu/mechrevo-console" FontFamily="{StaticResource MonoFont}" FontSize="11.5" FontWeight="Medium" Padding="0" VerticalAlignment="Center" />
+          <TextBlock x:Name="GitHubRepoSlugText" Text="kcsvip/xuanpai16n-console" FontFamily="{StaticResource MonoFont}" FontSize="11.5" FontWeight="Medium" Padding="0" VerticalAlignment="Center" />
           <ctrl:LucideIcon x:Name="GitHubRepoIco" Glyph="ExternalLink" IconSize="12" Foreground="{ThemeResource AccentTealBrush}" />
         </StackPanel>
       </Button>

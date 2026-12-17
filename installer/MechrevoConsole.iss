@@ -32,7 +32,7 @@
 #define MyAppName "玄派16N 控制台"
 #define MyAppEnglishName "Mechrevo Console"
 #define MyAppPublisher "Kcs"
-#define MyAppURL "https://github.com/XinLinYu/mechrevo-console"
+#define MyAppURL "https://github.com/kcsvip/xuanpai16n-console"
 #define MyAppId "{{7E8C4A9B-5F32-4C19-9A61-3B5E92F8C1D4}"
 #define MyAppIdBare "{7E8C4A9B-5F32-4C19-9A61-3B5E92F8C1D4}"
 #define MyRegKey "Software\MechrevoConsole"

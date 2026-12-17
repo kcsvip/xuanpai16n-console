@@ -88,7 +88,7 @@ try {
     git push origin $tag
 
     Write-Host "`nPushed $tag to GitHub! GitHub Actions is now building & publishing the Release." -ForegroundColor Green
-    Write-Host "Track progress: https://github.com/XinLinYu/mechrevo-console/actions" -ForegroundColor Cyan
+    Write-Host "Track progress: https://github.com/kcsvip/xuanpai16n-console/actions" -ForegroundColor Cyan
 }
 finally {
     Pop-Location

@@ -9,26 +9,26 @@
 Zero UAC prompts on launch, hardware-truth state initialization, custom fan curves, automatic game profile switching, MUX switch, battery health limits, display color calibration, and a unified Wireless Peripherals (Bluetooth + 2.4GHz USB) taskbar battery widget — **without uninstalling the stock OEM Control Center.**
 
 <p>
-  <a href="https://github.com/XinLinYu/mechrevo-console/releases/latest">
-    <img src="https://img.shields.io/github/v/release/XinLinYu/mechrevo-console?style=flat-square&color=14B8A6&label=Release" alt="Latest Release" />
+  <a href="https://github.com/kcsvip/xuanpai16n-console/releases/latest">
+    <img src="https://img.shields.io/github/v/release/kcsvip/xuanpai16n-console?style=flat-square&color=14B8A6&label=Release" alt="Latest Release" />
   </a>
-  <a href="https://github.com/XinLinYu/mechrevo-console/releases">
-    <img src="https://img.shields.io/github/downloads/XinLinYu/mechrevo-console/total?style=flat-square&color=0D9488&label=Downloads" alt="Total Downloads" />
+  <a href="https://github.com/kcsvip/xuanpai16n-console/releases">
+    <img src="https://img.shields.io/github/downloads/kcsvip/xuanpai16n-console/total?style=flat-square&color=0D9488&label=Downloads" alt="Total Downloads" />
   </a>
-  <a href="https://github.com/XinLinYu/mechrevo-console/actions/workflows/release.yml">
-    <img src="https://img.shields.io/github/actions/workflow/status/XinLinYu/mechrevo-console/release.yml?style=flat-square&label=Build" alt="Release Build Status" />
+  <a href="https://github.com/kcsvip/xuanpai16n-console/actions/workflows/release.yml">
+    <img src="https://img.shields.io/github/actions/workflow/status/kcsvip/xuanpai16n-console/release.yml?style=flat-square&label=Build" alt="Release Build Status" />
   </a>
   <img src="https://img.shields.io/badge/Platform-Windows%2010%20%2F%2011%20x64-0078D6?style=flat-square" alt="Platform Windows 10/11 x64" />
   <img src="https://img.shields.io/badge/Stack-WinUI%203%20%C2%B7%20.NET%208%20%C2%B7%20C%2B%2B20-512BD4?style=flat-square" alt="WinUI 3 .NET 8 C++20" />
   <a href="LICENSE">
-    <img src="https://img.shields.io/github/license/XinLinYu/mechrevo-console?style=flat-square&color=22C55E" alt="MIT License" />
+    <img src="https://img.shields.io/github/license/kcsvip/xuanpai16n-console?style=flat-square&color=22C55E" alt="MIT License" />
   </a>
 </p>
 
 <p>
   <strong>English</strong> &nbsp;·&nbsp; <a href="README.zh-CN.md">简体中文</a>
   &nbsp;&nbsp;|&nbsp;&nbsp;
-  <a href="https://github.com/XinLinYu/mechrevo-console/releases/latest"><strong>Download Latest Release</strong></a>
+  <a href="https://github.com/kcsvip/xuanpai16n-console/releases/latest"><strong>Download Latest Release</strong></a>
   &nbsp;·&nbsp;
   <a href="#key-features">Features</a>
   &nbsp;·&nbsp;
@@ -128,7 +128,7 @@ Stock OEM laptop utilities are often heavy, slow to open, trigger UAC prompts on
 > **If you encounter an issue or want your Mechrevo model officially adapted, please attach a diagnostic report BEFORE describing the issue:**
 > 1. Click **Copy Diagnostics** in the startup prompt or under **My Device → Adaptation Diagnostics**.
 > 2. Follow the in-app prompt to **Enable Takeover & Copy Full Report** or **Relaunch as Administrator & Auto-Copy** (strictly read-only — never modifies hardware settings, and automatically strips usernames, serial numbers, UUIDs, and MAC addresses).
-> 3. Open a [GitHub Issue](https://github.com/XinLinYu/mechrevo-console/issues), paste the full report, check off the built-in **8-item verification checklist**, and describe what worked or didn't work.
+> 3. Open a [GitHub Issue](https://github.com/kcsvip/xuanpai16n-console/issues), paste the full report, check off the built-in **8-item verification checklist**, and describe what worked or didn't work.
 
 ### 4. Keep Stock ACPI Driver Intact (100% Lossless Takeover)
 
@@ -140,7 +140,7 @@ Stock OEM laptop utilities are often heavy, slow to open, trigger UAC prompts on
 
 ### Option 1: Official Windows Installer (Recommended)
 
-Download **`MechrevoConsole-Setup-vX.Y.Z-x64.exe`** from [GitHub Releases](https://github.com/XinLinYu/mechrevo-console/releases/latest) and run it:
+Download **`MechrevoConsole-Setup-vX.Y.Z-x64.exe`** from [GitHub Releases](https://github.com/kcsvip/xuanpai16n-console/releases/latest) and run it:
 
 - **Built-in Auto-Updater**: Checks GitHub Releases on launch, downloads updates silently in the background, verifies **SHA-256 checksums**, and lets you upgrade in one click from the top-left badge.
 - **Smart In-Place Upgrade**: Automatically stops running instances/services and upgrades cleanly while preserving your personal settings, fan curves, and game bindings.

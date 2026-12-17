@@ -140,13 +140,13 @@ Stock OEM laptop utilities are often heavy, slow to open, trigger UAC prompts on
 
 ### Option 1: Official Windows Installer (Recommended)
 
-Download **`MechrevoConsole-Setup-vX.Y.Z-x64.exe`** from [GitHub Releases](https://github.com/kcsvip/xuanpai16n-console/releases/latest) and run it:
+Download **`Xuanpai16N-Console-Setup-vX.Y.Z-x64.exe`** from [GitHub Releases](https://github.com/kcsvip/xuanpai16n-console/releases/latest) and run it:
 
 - **Built-in Auto-Updater**: Checks GitHub Releases on launch, downloads updates silently in the background, verifies **SHA-256 checksums**, and lets you upgrade in one click from the top-left badge.
 - **Smart In-Place Upgrade**: Automatically stops running instances/services and upgrades cleanly while preserving your personal settings, fan curves, and game bindings.
 - **100% Lossless Restore**: Restore the original OEM Control Center anytime from **My Device** inside the app or by uninstalling from Windows **Installed Apps**.
 
-> A portable build (`MechrevoConsole-Portable-vX.Y.Z-win-x64.zip`) and `SHA256SUMS.txt` are also provided on every release.
+> A portable build (`Xuanpai16N-Console-Portable-vX.Y.Z-win-x64.zip`) and `SHA256SUMS.txt` are also provided on every release.
 
 ### Option 2: Manual Takeover / Restore Scripts
 

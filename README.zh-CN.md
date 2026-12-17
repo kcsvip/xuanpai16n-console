@@ -140,13 +140,13 @@
 
 ### 方式一：下载官方中文安装程序（推荐）
 
-前往 [GitHub Releases](https://github.com/kcsvip/xuanpai16n-console/releases/latest) 下载最新版 **`MechrevoConsole-Setup-vX.Y.Z-x64.exe`** 运行即可：
+前往 [GitHub Releases](https://github.com/kcsvip/xuanpai16n-console/releases/latest) 下载最新版 **`Xuanpai16N-Console-Setup-vX.Y.Z-x64.exe`** 运行即可：
 
 - **内置自动检查与后台静默下载更新**：启动主界面自动查询 GitHub 最新正式版，后台下载并完成 **SHA-256 完整性校验**，左上角亮起升级微标一键安装。
 - **智能覆盖安装与配置保留**：本机已安装旧版时自动停用旧进程与服务并**覆盖升级**，完整保留个人偏好、风扇曲线与应用绑定规则。
 - **随时一键还原原厂控制台**：可在「我的设备」中一键还原，或通过 Windows「应用和功能」卸载时自动恢复原厂服务。
 
-> 每次发布均同步提供免安装便携包 `MechrevoConsole-Portable-vX.Y.Z-win-x64.zip` 与 `SHA256SUMS.txt` 校验文件。
+> 每次发布均同步提供免安装便携包 `Xuanpai16N-Console-Portable-vX.Y.Z-win-x64.zip` 与 `SHA256SUMS.txt` 校验文件。
 
 ### 方式二：手动无损接管或还原脚本
 

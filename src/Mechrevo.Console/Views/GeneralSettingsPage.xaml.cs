@@ -1,4 +1,4 @@
-using System.Diagnostics;
+﻿using System.Diagnostics;
 using Mechrevo.Console.Services;
 using Mechrevo.Console.ViewModels;
 using Mechrevo.Contracts;
@@ -192,15 +192,15 @@ public sealed partial class GeneralSettingsPage : UserControl, IConsoleModuleVie
             ? Visibility.Visible
             : Visibility.Collapsed;
 
-        FluidPillSwitch[] allSw = { TglWinKey, TglTouchpad, TglUsbCharge, TglFnLock, TglAcRecovery, TglOsd, TglWifi, TglBluetooth, TglWebcam };
+        FluidPillSwitch[] allSw = { TglWinKey, TglTouchpad, TglUsbCharge, TglFnLock, TglLockKey, TglAcRecovery, TglWifi, TglBluetooth, TglWebcam };
         foreach (var s in allSw) s.IsLightTheme = light;
 
         ApplyHardwareToggleState(TglWinKey, WinKeyRetryPanel, g.WinKeyLocked, g.WinKeyStatus);
         ApplyHardwareToggleState(TglTouchpad, TouchpadRetryPanel, g.TouchpadEnabled, g.TouchpadStatus);
         ApplyHardwareToggleState(TglUsbCharge, UsbChargeRetryPanel, g.UsbSleepChargeEnabled, g.UsbSleepChargeStatus);
         ApplyHardwareToggleState(TglFnLock, FnLockRetryPanel, g.FnKeyLocked, g.FnKeyStatus);
+        TglLockKey.SetStateSilently(LockKeyOsdConfig.ReadEnabled());
         ApplyHardwareToggleState(TglAcRecovery, AcRecoveryRetryPanel, g.AcRecoveryEnabled, g.AcRecoveryStatus);
-        TglOsd.SetStateSilently(g.OsdEnabled);
         TglWifi.SetStateSilently(g.WifiEnabled);
         TglBluetooth.SetStateSilently(g.BluetoothEnabled);
 
@@ -293,6 +293,29 @@ public sealed partial class GeneralSettingsPage : UserControl, IConsoleModuleVie
     private async void GeneralToggle_Toggled(object sender, RoutedEventArgs e)
     {
         if (_suppress) return;
+
+        // 锁键提示为本地 TrayOsd 配置项，直接写文件由 TrayOsd 轮询生效
+        if (ReferenceEquals(sender, TglLockKey))
+        {
+            bool on = TglLockKey.IsOn;
+            if (LockKeyOsdConfig.WriteEnabled(on))
+            {
+                _vm.TriggerOsd(new HardwareOsdEvent
+                {
+                    Title = on ? "锁键提示已开启" : "锁键提示已关闭",
+                    Subtitle = "大写/数字/滚动锁定时会弹出悬浮提示"
+                });
+            }
+            else
+            {
+                _suppress = true;
+                TglLockKey.SetStateSilently(!on);
+                _suppress = false;
+                _vm.TriggerOsd(new HardwareOsdEvent { Title = "保存失败", Subtitle = "无法写入锁键提示设置" });
+            }
+            return;
+        }
+
         bool isRightCol = ReferenceEquals(sender, TglWifi) || ReferenceEquals(sender, TglBluetooth) || ReferenceEquals(sender, TglWebcam);
         GeneralSettingsPatch? patch = sender switch
         {
@@ -301,7 +324,6 @@ public sealed partial class GeneralSettingsPage : UserControl, IConsoleModuleVie
             _ when ReferenceEquals(sender, TglUsbCharge) => new() { UsbSleepChargeEnabled = TglUsbCharge.IsOn },
             _ when ReferenceEquals(sender, TglFnLock) => new() { FnKeyLocked = TglFnLock.IsOn },
             _ when ReferenceEquals(sender, TglAcRecovery) => new() { AcRecoveryEnabled = TglAcRecovery.IsOn },
-            _ when ReferenceEquals(sender, TglOsd) => new() { OsdEnabled = TglOsd.IsOn },
             _ when ReferenceEquals(sender, TglWifi) => new() { WifiEnabled = TglWifi.IsOn },
             _ when ReferenceEquals(sender, TglBluetooth) => new() { BluetoothEnabled = TglBluetooth.IsOn },
             _ when ReferenceEquals(sender, TglWebcam) => new() { WebcamEnabled = TglWebcam.IsOn },

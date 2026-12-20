@@ -1,4 +1,4 @@
-using System.Diagnostics;
+﻿using System.Diagnostics;
 using System.Drawing;
 using System.Drawing.Drawing2D;
 using System.IO.Pipes;
@@ -71,7 +71,15 @@ internal static class Program
         }
 
         ApplicationConfiguration.Initialize();
-        Application.Run(new TrayOsdApplicationContext(sandboxWirelessOnly: false));
+        LockKeyOsdService.Start();
+        try
+        {
+            Application.Run(new TrayOsdApplicationContext(sandboxWirelessOnly: false));
+        }
+        finally
+        {
+            LockKeyOsdService.Stop();
+        }
     }
 
     private static bool ResolveSandboxWirelessMode(string[] args, out string dataDir)
@@ -244,6 +252,19 @@ internal sealed class TrayOsdApplicationContext : ApplicationContext
         menu.Items.Add(new ToolStripSeparator());
         menu.Items.Add("切换一键强冷", null, async (_, _) => await ToggleFanBoostAsync());
         menu.Items.Add("立即熄屏", null, (_, _) => TriggerDisplayOffSession1());
+        var lockKeyItem = new ToolStripMenuItem("锁键提示（大写/数字/滚动）")
+        {
+            CheckOnClick = true,
+            Checked = LockKeyOsdSettings.Load().LockKeyEnabled
+        };
+        lockKeyItem.Click += (_, _) =>
+        {
+            LockKeyOsdSettings.SetLockKeyEnabled(lockKeyItem.Checked);
+            LockKeyOsdService.Enabled = LockKeyOsdSettings.Load().EffectiveEnabled;
+        };
+        menu.Items.Add(lockKeyItem);
+        // 设置页也会改动同一份配置，展开菜单时同步勾选状态
+        menu.Opening += (_, _) => lockKeyItem.Checked = LockKeyOsdSettings.Load().LockKeyEnabled;
         menu.Items.Add(new ToolStripSeparator());
         menu.Items.Add("彻底退出应用", null, (_, _) => ExecuteCompleteExitFromTray());
 
@@ -462,7 +483,8 @@ internal sealed class TrayOsdApplicationContext : ApplicationContext
                     string? line = await reader.ReadLineAsync(ct);
                     if (line is null) break;
                     var evt = JsonSerializer.Deserialize<HardwareOsdEvent>(line);
-                    if (evt is not null && _osdEnabled) ShowOsdOnUi(evt);
+                    // 通用快捷键屏幕提示已移除：Fn 热键事件不再弹 OSD，仅保留锁键（大写/数字/滚动）提示。
+                    _ = evt;
                 }
             }
             catch

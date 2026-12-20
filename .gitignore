@@ -27,6 +27,7 @@ app/
 build_v3/
 installer/output/
 installer/stage/
+installer/stage_v*/
 release-artifacts/
 
 # Local-only research, early UI prototypes & machine-specific wrappers

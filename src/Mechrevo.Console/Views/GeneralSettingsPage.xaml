@@ -185,6 +185,14 @@
 
         <Grid Grid.Row="5" Padding="24,0" BorderBrush="{ThemeResource HairlineBrush}" BorderThickness="0,0,0,1">
           <StackPanel Orientation="Horizontal" Spacing="11" VerticalAlignment="Center">
+            <ctrl:LucideIcon Glyph="Bell" IconSize="16" Foreground="{ThemeResource TextSecondaryBrush}" />
+            <TextBlock Text="锁键提示" FontSize="13" FontWeight="Medium" VerticalAlignment="Center" />
+          </StackPanel>
+          <ctrl:FluidPillSwitch x:Name="TglLockKey" Toggled="GeneralToggle_Toggled" HorizontalAlignment="Right" />
+        </Grid>
+
+        <Grid Grid.Row="6" Padding="24,0" BorderBrush="{ThemeResource HairlineBrush}" BorderThickness="0,0,0,1">
+          <StackPanel Orientation="Horizontal" Spacing="11" VerticalAlignment="Center">
             <ctrl:LucideIcon Glyph="Power" IconSize="16" Foreground="{ThemeResource TextSecondaryBrush}" />
             <TextBlock Text="通电自动开机" FontSize="13" FontWeight="Medium" VerticalAlignment="Center" />
           </StackPanel>
@@ -195,14 +203,6 @@
             </Button>
           </StackPanel>
           <ctrl:FluidPillSwitch x:Name="TglAcRecovery" Toggled="GeneralToggle_Toggled" HorizontalAlignment="Right" />
-        </Grid>
-
-        <Grid Grid.Row="6" Padding="24,0">
-          <StackPanel Orientation="Horizontal" Spacing="11" VerticalAlignment="Center">
-            <ctrl:LucideIcon Glyph="Bell" IconSize="16" Foreground="{ThemeResource TextSecondaryBrush}" />
-            <TextBlock Text="快捷键屏幕提示" FontSize="13" FontWeight="Medium" VerticalAlignment="Center" />
-          </StackPanel>
-          <ctrl:FluidPillSwitch x:Name="TglOsd" Toggled="GeneralToggle_Toggled" HorizontalAlignment="Right" />
         </Grid>
       </Grid>
 

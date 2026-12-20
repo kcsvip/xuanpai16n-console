@@ -409,14 +409,14 @@
             <Button x:Name="QtBtn_UsbCharge" Grid.Row="0" Grid.Column="2" Tag="UsbCharge" Click="QuickToggle_Click" Style="{StaticResource FlushCellButtonStyle}" BorderBrush="{ThemeResource HairlineBrush}" BorderThickness="0,0,0,1" Padding="18,0">
               <Grid><StackPanel Orientation="Horizontal" Spacing="9" VerticalAlignment="Center"><ctrl:LucideIcon x:Name="QtIco_UsbCharge" Glyph="Usb" IconSize="14" /><TextBlock Text="关机 USB 供电" FontSize="12.5" FontWeight="Medium" VerticalAlignment="Center" /></StackPanel><TextBlock x:Name="QtVal_UsbCharge" Text="已开启" FontSize="11.5" VerticalAlignment="Center" HorizontalAlignment="Right" /></Grid>
             </Button>
-            <Button x:Name="QtBtn_Osd" Grid.Row="1" Grid.Column="0" Tag="Osd" Click="QuickToggle_Click" Style="{StaticResource FlushCellButtonStyle}" BorderBrush="{ThemeResource HairlineBrush}" BorderThickness="0,0,1,0" Padding="18,0">
-              <Grid><StackPanel Orientation="Horizontal" Spacing="9" VerticalAlignment="Center"><ctrl:LucideIcon x:Name="QtIco_Osd" Glyph="Bell" IconSize="14" /><TextBlock Text="快捷键提示" FontSize="12.5" FontWeight="Medium" VerticalAlignment="Center" /></StackPanel><TextBlock x:Name="QtVal_Osd" Text="已开启" FontSize="11.5" VerticalAlignment="Center" HorizontalAlignment="Right" /></Grid>
-            </Button>
-            <Button x:Name="QtBtn_Webcam" Grid.Row="1" Grid.Column="1" Tag="Webcam" Click="QuickToggle_Click" Style="{StaticResource FlushCellButtonStyle}" BorderBrush="{ThemeResource HairlineBrush}" BorderThickness="0,0,1,0" Padding="18,0">
+            <Button x:Name="QtBtn_Webcam" Grid.Row="1" Grid.Column="0" Tag="Webcam" Click="QuickToggle_Click" Style="{StaticResource FlushCellButtonStyle}" BorderBrush="{ThemeResource HairlineBrush}" BorderThickness="0,0,1,0" Padding="18,0">
               <Grid><StackPanel Orientation="Horizontal" Spacing="9" VerticalAlignment="Center"><ctrl:LucideIcon x:Name="QtIco_Webcam" Glyph="Camera" IconSize="14" /><TextBlock Text="摄像头" FontSize="12.5" FontWeight="Medium" VerticalAlignment="Center" /></StackPanel><TextBlock x:Name="QtVal_Webcam" Text="已开启" FontSize="11.5" VerticalAlignment="Center" HorizontalAlignment="Right" /></Grid>
             </Button>
-            <Button x:Name="QtBtn_FnLock" Grid.Row="1" Grid.Column="2" Tag="FnLock" Click="QuickToggle_Click" Style="{StaticResource FlushCellButtonStyle}" Padding="18,0">
+            <Button x:Name="QtBtn_FnLock" Grid.Row="1" Grid.Column="1" Tag="FnLock" Click="QuickToggle_Click" Style="{StaticResource FlushCellButtonStyle}" Padding="18,0">
               <Grid><StackPanel Orientation="Horizontal" Spacing="9" VerticalAlignment="Center"><ctrl:LucideIcon x:Name="QtIco_FnLock" Glyph="Keyboard" IconSize="14" /><TextBlock Text="Fn 功能锁定" FontSize="12.5" FontWeight="Medium" VerticalAlignment="Center" /></StackPanel><TextBlock x:Name="QtVal_FnLock" Text="未锁定" FontSize="11.5" VerticalAlignment="Center" HorizontalAlignment="Right" /></Grid>
+            </Button>
+            <Button x:Name="QtBtn_LockKey" Grid.Row="1" Grid.Column="2" Tag="LockKey" Click="QuickToggle_Click" Style="{StaticResource FlushCellButtonStyle}" Padding="18,0">
+              <Grid><StackPanel Orientation="Horizontal" Spacing="9" VerticalAlignment="Center"><ctrl:LucideIcon x:Name="QtIco_LockKey" Glyph="Bell" IconSize="14" /><TextBlock Text="锁键提示" FontSize="12.5" FontWeight="Medium" VerticalAlignment="Center" /></StackPanel><TextBlock x:Name="QtVal_LockKey" Text="已开启" FontSize="11.5" VerticalAlignment="Center" HorizontalAlignment="Right" /></Grid>
             </Button>
           </Grid>
         </Grid>

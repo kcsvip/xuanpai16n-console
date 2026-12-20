@@ -1,4 +1,5 @@
-using Mechrevo.Console.ViewModels;
+﻿using Mechrevo.Console.ViewModels;
+using Mechrevo.Console.Services;
 using Mechrevo.Contracts;
 using Mechrevo.Controls;
 using Mechrevo.Hardware.Core;
@@ -170,9 +171,9 @@ public sealed partial class OverviewBentoPage : UserControl, IConsoleModuleView
         StyleQuickTile(QtBtn_WinKey, QtIco_WinKey, QtVal_WinKey, st.General.WinKeyLocked, "已锁定", "未锁定", st.General.WinKeyStatus);
         StyleQuickTile(QtBtn_Touchpad, QtIco_Touchpad, QtVal_Touchpad, st.General.TouchpadEnabled, "已启用", "已停用", st.General.TouchpadStatus);
         StyleQuickTile(QtBtn_UsbCharge, QtIco_UsbCharge, QtVal_UsbCharge, st.General.UsbSleepChargeEnabled, "已开启", "已关闭", st.General.UsbSleepChargeStatus);
-        StyleQuickTile(QtBtn_Osd, QtIco_Osd, QtVal_Osd, st.General.OsdEnabled, "已开启", "已关闭", HardwareItemStatus.Available);
         StyleQuickTile(QtBtn_Webcam, QtIco_Webcam, QtVal_Webcam, st.General.WebcamEnabled, "已开启", "已关闭", st.General.WebcamStatus);
         StyleQuickTile(QtBtn_FnLock, QtIco_FnLock, QtVal_FnLock, st.General.FnKeyLocked, "已锁定", "未锁定", st.General.FnKeyStatus);
+        StyleQuickTile(QtBtn_LockKey, QtIco_LockKey, QtVal_LockKey, LockKeyOsdConfig.ReadEnabled(), "已开启", "已关闭");
 
         RefreshTelemetry(st.Telemetry);
     }
@@ -411,11 +412,31 @@ public sealed partial class OverviewBentoPage : UserControl, IConsoleModuleView
             "WinKey" => QtIco_WinKey,
             "Touchpad" => QtIco_Touchpad,
             "UsbCharge" => QtIco_UsbCharge,
-            "Osd" => QtIco_Osd,
             "Webcam" => QtIco_Webcam,
+            "LockKey" => QtIco_LockKey,
             _ => QtIco_FnLock
         };
         BezierMotionSystem.TriggerIconImpulse(ico, scalePeak: 1.18f);
+
+        // 锁键提示为本地 TrayOsd 配置项，不经后端服务，直接写文件由 TrayOsd 轮询生效
+        if (id == "LockKey")
+        {
+            bool next = !LockKeyOsdConfig.ReadEnabled();
+            if (LockKeyOsdConfig.WriteEnabled(next))
+            {
+                StyleQuickTile(QtBtn_LockKey, QtIco_LockKey, QtVal_LockKey, next, "已开启", "已关闭");
+                _vm.TriggerOsd(new HardwareOsdEvent
+                {
+                    Title = next ? "锁键提示已开启" : "锁键提示已关闭",
+                    Subtitle = "大写/数字/滚动锁定时会弹出悬浮提示"
+                });
+            }
+            else
+            {
+                _vm.TriggerOsd(new HardwareOsdEvent { Title = "保存失败", Subtitle = "无法写入锁键提示设置" });
+            }
+            return;
+        }
 
         var g = _vm.State.General;
         HardwareItemStatus itemStatus = id switch
@@ -423,7 +444,6 @@ public sealed partial class OverviewBentoPage : UserControl, IConsoleModuleView
             "WinKey" => g.WinKeyStatus,
             "Touchpad" => g.TouchpadStatus,
             "UsbCharge" => g.UsbSleepChargeStatus,
-            "Osd" => HardwareItemStatus.Available,
             "Webcam" => g.WebcamStatus,
             _ => g.FnKeyStatus
         };
@@ -442,7 +462,6 @@ public sealed partial class OverviewBentoPage : UserControl, IConsoleModuleView
             "WinKey" => (new GeneralSettingsPatch { WinKeyLocked = !g.WinKeyLocked }, new HardwareOsdEvent { Title = "Win 键锁定", Subtitle = !g.WinKeyLocked ? "已切换为：已锁定" : "已切换为：未锁定" }),
             "Touchpad" => (new GeneralSettingsPatch { TouchpadEnabled = !g.TouchpadEnabled }, new HardwareOsdEvent { Title = "触控板", Subtitle = !g.TouchpadEnabled ? "已切换为：已启用" : "已切换为：已停用" }),
             "UsbCharge" => (new GeneralSettingsPatch { UsbSleepChargeEnabled = !g.UsbSleepChargeEnabled }, new HardwareOsdEvent { Title = "关机 USB 供电", Subtitle = !g.UsbSleepChargeEnabled ? "已切换为：已开启" : "已切换为：已关闭" }),
-            "Osd" => (new GeneralSettingsPatch { OsdEnabled = !g.OsdEnabled }, new HardwareOsdEvent { Title = "快捷键提示", Subtitle = !g.OsdEnabled ? "已切换为：已开启" : "已切换为：已关闭" }),
             "Webcam" => (new GeneralSettingsPatch { WebcamEnabled = !g.WebcamEnabled }, new HardwareOsdEvent { Title = "摄像头", Subtitle = !g.WebcamEnabled ? "已切换为：已开启" : "已切换为：已关闭" }),
             _ => (new GeneralSettingsPatch { FnKeyLocked = !g.FnKeyLocked }, new HardwareOsdEvent { Title = "Fn 功能锁定", Subtitle = !g.FnKeyLocked ? "已切换为：已锁定" : "已切换为：未锁定" })
         };

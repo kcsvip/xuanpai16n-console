@@ -1,3 +1,14 @@
+---
+AIGC:
+    Label: "1"
+    ContentProducer: 001191440300708461136T1XGW3
+    ProduceID: 6cf6701106c41f96fab148ee89ce4584_a510860efa4e11f1b0e9525400dc9a98
+    ReservedCode1: RSr/HbTEZvoTxYW224Er12Lf9VwEm+v9r+J/jvca/AskJZUY04tPhN1n44NJgKpI0otkuIQ49dHzfxPvfwpXN5dAnF+GJe4jdPOAV0hZIKlOm+prYJNk6hXAA4kJsEXwmqtMUmwUigGrBJemD27IeUJhYvAjGNZoBuf8LyqT7MuoyarMkGJfS3BYPbo=
+    ContentPropagator: 001191440300708461136T1XGW3
+    PropagateID: 6cf6701106c41f96fab148ee89ce4584_a510860efa4e11f1b0e9525400dc9a98
+    ReservedCode2: RSr/HbTEZvoTxYW224Er12Lf9VwEm+v9r+J/jvca/AskJZUY04tPhN1n44NJgKpI0otkuIQ49dHzfxPvfwpXN5dAnF+GJe4jdPOAV0hZIKlOm+prYJNk6hXAA4kJsEXwmqtMUmwUigGrBJemD27IeUJhYvAjGNZoBuf8LyqT7MuoyarMkGJfS3BYPbo=
+---
+
 <div align="center">
 
 <img src="docs/images/logo.png" alt="Xuanpai 16N Console Logo" width="84" height="84" />
@@ -228,3 +239,4 @@ Issues, feature requests, UI polish ideas and new model adaptation PRs are welco
 
 - Upstream project: [`XinLinYu/mechrevo-console`](https://github.com/XinLinYu/mechrevo-console) — the hardware engine and UI design originate there; many thanks.
 - Licensed under the [MIT License](LICENSE).
+*（内容由AI生成，仅供参考）*

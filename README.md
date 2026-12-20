@@ -1,3 +1,14 @@
+---
+AIGC:
+    Label: "1"
+    ContentProducer: 001191440300708461136T1XGW3
+    ProduceID: 6cf6701106c41f96fab148ee89ce4584_a4394211fa4e11f1b0e9525400dc9a98
+    ReservedCode1: K3MhkfzdYEntAriefQAROCUgkNXhbBN3Js00MR20jaA3GbpXk5ctCFRxnrWoqxeKeIjZQNfaK5WLDU6rf3luDnzJNFWLY8arQWI87Us5PTCRZpPM1pd5PXYwlOHrywBASVg7s85/3i6OrxgaAgmsdXBb0ouuUY6H8nx5eUhXdRqLKY+D0XfiWaqDRkw=
+    ContentPropagator: 001191440300708461136T1XGW3
+    PropagateID: 6cf6701106c41f96fab148ee89ce4584_a4394211fa4e11f1b0e9525400dc9a98
+    ReservedCode2: K3MhkfzdYEntAriefQAROCUgkNXhbBN3Js00MR20jaA3GbpXk5ctCFRxnrWoqxeKeIjZQNfaK5WLDU6rf3luDnzJNFWLY8arQWI87Us5PTCRZpPM1pd5PXYwlOHrywBASVg7s85/3i6OrxgaAgmsdXBb0ouuUY6H8nx5eUhXdRqLKY+D0XfiWaqDRkw=
+---
+
 <div align="center">
 
 <img src="docs/images/logo.png" alt="玄派16N 控制台 Logo" width="84" height="84" />
@@ -254,3 +265,4 @@ src/
 
 - 上游项目：[`XinLinYu/mechrevo-console`](https://github.com/XinLinYu/mechrevo-console)，本项目的硬件控制引擎与界面设计源自该开源工程，在此致谢。
 - 本项目基于 [MIT License](LICENSE) 开源。
+*（内容由AI生成，仅供参考）*

@@ -111,11 +111,48 @@ foreach ($t in $publishTargets) {
     if ($LASTEXITCODE -ne 0) { throw "dotnet publish failed for $($t.Project) (exit $LASTEXITCODE)." }
 }
 
+# The WinUI XAML compiler emits .xbf next to the binaries, but `dotnet publish`
+# does not carry them into -o. Without them Mechrevo.Console.exe dies on launch
+# with XamlParseException (this was the v1.1.12 startup crash). Mirror them.
+$consoleProjectDir = Join-Path $RepoRoot 'src\Mechrevo.Console'
+$xbfFiles = @()
+foreach ($candidate in @((Join-Path $consoleProjectDir 'bin\x64\Release'), (Join-Path $consoleProjectDir 'obj\x64\Release'))) {
+    if (-not (Test-Path $candidate)) { continue }
+    $xbfFiles = @(Get-ChildItem -Path $candidate -Recurse -Filter *.xbf -File -ErrorAction SilentlyContinue)
+    if ($xbfFiles.Count -gt 0) { break }
+}
+if ($xbfFiles.Count -eq 0) {
+    throw "No .xbf assets found under src\Mechrevo.Console - the console would fail to start with XamlParseException."
+}
+$xbfRoot = $null
+foreach ($f in $xbfFiles) {
+    $dir = $f.Directory
+    for ($i = 0; $i -lt 3 -and $dir; $i++) {
+        if ($dir.Name -eq 'win-x64') { $xbfRoot = $dir.FullName; break }
+        $dir = $dir.Parent
+    }
+    if ($xbfRoot) { break }
+}
+if (-not $xbfRoot) { throw "Could not resolve the console output root (win-x64) from the .xbf assets." }
+
+$stageConsole = Join-Path $StageDir 'Console'
+$xbfCopied = 0
+foreach ($f in $xbfFiles) {
+    if (-not $f.FullName.StartsWith($xbfRoot, [System.StringComparison]::OrdinalIgnoreCase)) { continue }
+    $rel = $f.FullName.Substring($xbfRoot.Length).TrimStart('\')
+    $target = Join-Path $stageConsole $rel
+    New-Item -ItemType Directory -Force -Path (Split-Path -Parent $target) | Out-Null
+    Copy-Item -LiteralPath $f.FullName -Destination $target -Force
+    $xbfCopied++
+}
+Write-Host "  -> staged $xbfCopied .xbf asset(s) from $xbfRoot"
+
 # Copy takeover/restore scripts & docs into stage root
 $stageTools = Join-Path $StageDir 'tools'
 New-Item -ItemType Directory -Force -Path $stageTools | Out-Null
 Copy-Item -Path (Join-Path $RepoRoot 'tools\Install-Takeover.ps1') -Destination $stageTools -Force
 Copy-Item -Path (Join-Path $RepoRoot 'tools\Restore-OriginalConsole.ps1') -Destination $stageTools -Force
+Copy-Item -Path (Join-Path $RepoRoot 'tools\Sync-RepairBaseline.ps1') -Destination $stageTools -Force
 Copy-Item -Path (Join-Path $RepoRoot 'LICENSE') -Destination $StageDir -Force
 Copy-Item -Path (Join-Path $RepoRoot 'README.md') -Destination $StageDir -Force
 if (Test-Path (Join-Path $RepoRoot 'README.zh-CN.md')) {

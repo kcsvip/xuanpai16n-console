@@ -87,6 +87,7 @@ Name: "{commonappdata}\MechrevoConsole"; Permissions: users-modify
 Name: "{commonappdata}\MechrevoConsole\config"; Permissions: users-modify
 Name: "{commonappdata}\MechrevoConsole\logs"; Permissions: users-modify
 Name: "{commonappdata}\MechrevoConsole\updates"; Permissions: users-modify
+Name: "{commonappdata}\MechrevoConsole\repair"; Permissions: users-modify
 
 [Files]
 Source: "{#StageDir}\Console\*"; DestDir: "{app}\Console"; Flags: ignoreversion recursesubdirs createallsubdirs
@@ -94,6 +95,7 @@ Source: "{#StageDir}\Service\*"; DestDir: "{app}\Service"; Flags: ignoreversion 
 Source: "{#StageDir}\TrayOsd\*"; DestDir: "{app}\TrayOsd"; Flags: ignoreversion recursesubdirs createallsubdirs
 Source: "{#StageDir}\tools\Install-Takeover.ps1"; DestDir: "{app}\tools"; Flags: ignoreversion
 Source: "{#StageDir}\tools\Restore-OriginalConsole.ps1"; DestDir: "{app}\tools"; Flags: ignoreversion
+Source: "{#StageDir}\tools\Sync-RepairBaseline.ps1"; DestDir: "{app}\tools"; Flags: ignoreversion
 Source: "{#StageDir}\LICENSE"; DestDir: "{app}"; Flags: ignoreversion
 Source: "{#StageDir}\README.md"; DestDir: "{app}"; Flags: ignoreversion
 
@@ -523,6 +525,57 @@ begin
     Result := Trim(String(RawText)) = 'ROLLBACK_VERIFIED';
 end;
 
+// ---------------------------------------------------------------------------
+// Guard repair-baseline synchronization
+// ---------------------------------------------------------------------------
+// MechrevoConsoleGuard restores any of the three main executables whose SHA256
+// no longer matches the baseline copies kept in
+//   {commonappdata}\MechrevoConsole\repair
+// If setup upgrades the binaries but leaves that baseline at the previous
+// build, Guard immediately pours the old exe back while the freshly installed
+// pri/dll set stays behind, and the WinUI console dies on launch with
+// XamlParseException (that is exactly what shipped in v1.1.12).
+// So: disable the guard task before [Files] touches anything, re-seed the
+// repair folder + sha256.txt from the installed binaries once installation and
+// takeover are done, then re-enable the task.
+procedure SetGuardTaskState(const Enable: Boolean);
+var
+  Args: String;
+  Rc: Integer;
+begin
+  if Enable then
+    Args := '/Change /TN "MechrevoConsoleGuard" /ENABLE'
+  else
+    Args := '/Change /TN "MechrevoConsoleGuard" /DISABLE';
+  Rc := -1;
+  // A non-zero code here just means the task is not registered yet - nothing to manage.
+  Exec(ExpandConstant('{sys}\schtasks.exe'), Args, '', SW_HIDE, ewWaitUntilTerminated, Rc);
+  Log('Guard task ' + Args + ' -> rc=' + IntToStr(Rc));
+end;
+
+function SyncRepairBaseline(): Boolean;
+var
+  PsScript: String;
+  Args: String;
+  Rc: Integer;
+  ExecOk: Boolean;
+begin
+  Result := False;
+  PsScript := ExpandConstant('{app}\tools\Sync-RepairBaseline.ps1');
+  if not FileExists(PsScript) then
+  begin
+    Log('SyncRepairBaseline: script not found -> ' + PsScript);
+    Exit;
+  end;
+  Args := '-NoProfile -ExecutionPolicy Bypass -WindowStyle Hidden -File "' + PsScript +
+          '" -AppDir "' + ExpandConstant('{app}') + '"';
+  Rc := -1;
+  ExecOk := Exec(ExpandConstant('{sys}\WindowsPowerShell\v1.0\powershell.exe'), Args,
+                 ExpandConstant('{app}'), SW_HIDE, ewWaitUntilTerminated, Rc);
+  Result := ExecOk and (Rc = 0);
+  Log('SyncRepairBaseline: ExecOk=' + IntToStr(Ord(ExecOk)) + ' rc=' + IntToStr(Rc));
+end;
+
 procedure CurStepChanged(CurStep: TSetupStep);
 var
   PsScript: String;
@@ -534,8 +587,14 @@ var
   ExecOk: Boolean;
   Rc: Integer;
 begin
-  if CurStep = ssPostInstall then
+  if CurStep = ssInstall then
   begin
+    // Stop Guard from restoring the previous build while [Files] overwrites it
+    SetGuardTaskState(False);
+  end
+  else if CurStep = ssPostInstall then
+  begin
+    SetGuardTaskState(False);
     if ShouldRunTakeoverScript() then
     begin
       WizardForm.StatusLabel.Caption := ExpandConstant('{cm:StatusConfiguringService}');
@@ -591,6 +650,13 @@ begin
         GTakeoverFailed := True;
       end;
     end;
+
+    // Re-seed the Guard baseline from the binaries we just installed, then
+    // re-enable the integrity task. Runs after takeover so that a takeover run
+    // rewriting the repair folder cannot leave a stale baseline behind.
+    if not SyncRepairBaseline() then
+      Log('SyncRepairBaseline failed: Guard baseline may still reference the previous build.');
+    SetGuardTaskState(True);
   end;
 end;
 

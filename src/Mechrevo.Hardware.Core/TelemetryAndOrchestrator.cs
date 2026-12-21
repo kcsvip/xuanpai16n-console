@@ -386,8 +386,16 @@ public sealed class TelemetryEngine : IDisposable
         if (snap.CpuBaseClockMhz > 500) _cpuBaseClockMhz = snap.CpuBaseClockMhz;
         if (!string.IsNullOrWhiteSpace(snap.DgpuName)) _cachedGpuName = snap.DgpuName;
         if (!string.IsNullOrWhiteSpace(snap.IgpuName)) _cachedIGpuName = snap.IgpuName;
-        if (!string.IsNullOrWhiteSpace(snap.DisplaySummary)) _cachedDisplaySummary = snap.DisplaySummary;
-        if (!string.IsNullOrWhiteSpace(snap.PanelModel)) _cachedPanelModel = snap.PanelModel;
+        // Session 0 无真实显示设备，缓存里残留的分辨率摘要可能是会话伪模式
+        // （1024×768·60Hz），必须在加载时丢弃，避免首帧把错值推给界面。
+        bool interactiveSession = HardwareCompatibilityEvaluator.IsInteractiveSession();
+        if (interactiveSession && !string.IsNullOrWhiteSpace(snap.DisplaySummary)) _cachedDisplaySummary = snap.DisplaySummary;
+        if (interactiveSession && !string.IsNullOrWhiteSpace(snap.PanelModel)) _cachedPanelModel = snap.PanelModel;
+        if (!interactiveSession)
+        {
+            _cachedDisplaySummary = "";
+            _cachedPanelModel = "";
+        }
         if (!string.IsNullOrWhiteSpace(snap.PanelHardwareId)) _cachedPanelHardwareId = snap.PanelHardwareId;
 
         _identityProbed = true;

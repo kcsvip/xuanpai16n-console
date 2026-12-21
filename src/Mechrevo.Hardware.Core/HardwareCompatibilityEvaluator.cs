@@ -474,6 +474,15 @@ public static partial class HardwareCompatibilityEvaluator
     public static (string ResolutionAndHz, string PanelDescription, string PanelHardwareId) ProbePrimaryDisplayInfo()
     {
         string panelId = ProbePrimaryPanelHardwareId();
+
+        // 服务进程运行在 Session 0，该会话没有真实显示设备，EnumDisplaySettings 只会
+        // 返回会话虚拟桌面的伪模式（通常 1024×768@60Hz），与用户桌面真实模式无关。
+        // 因此非交互会话一律不下发分辨率摘要，交由 UI 进程自行实测。
+        if (!IsInteractiveSession())
+        {
+            return ("", string.IsNullOrEmpty(panelId) ? "主显示器" : $"主显示器 ({panelId})", panelId);
+        }
+
         try
         {
             var dm = new DEVMODEW { dmSize = (ushort)Marshal.SizeOf<DEVMODEW>() };
@@ -488,7 +497,14 @@ public static partial class HardwareCompatibilityEvaluator
             }
         }
         catch { }
-        return ("—", string.IsNullOrEmpty(panelId) ? "主显示器" : $"主显示器 ({panelId})", panelId);
+        return ("", string.IsNullOrEmpty(panelId) ? "主显示器" : $"主显示器 ({panelId})", panelId);
+    }
+
+    /// <summary>当前进程是否运行在可交互会话（有真实显示设备）中。Session 0 为服务隔离会话。</summary>
+    public static bool IsInteractiveSession()
+    {
+        try { return System.Diagnostics.Process.GetCurrentProcess().SessionId != 0; }
+        catch { return true; }
     }
 
     private const int ENUM_CURRENT_SETTINGS = -1;

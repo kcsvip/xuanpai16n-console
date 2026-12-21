@@ -63,6 +63,23 @@ public sealed partial class DisplayPage : UserControl, IConsoleModuleView
         _displayMode = DisplayColorEngine.QueryPrimaryDisplayMode();
     }
 
+    /// <summary>
+    /// 面板摘要统一以 UI 进程（交互会话）实测的显示模式为准。
+    /// 服务运行在 Session 0，EnumDisplaySettings 只能拿到会话虚拟桌面的伪模式（1024×768@60Hz），
+    /// 其下发的 Capabilities.DisplaySummary 不可作为当前分辨率显示。
+    /// </summary>
+    private string BuildPanelSummary()
+    {
+        string panelId = _vm.State.Capabilities.PanelHardwareId;
+        if (_displayMode.Width > 0 && _displayMode.Height > 0)
+        {
+            string hz = _displayMode.CurrentRefreshHz > 0 ? $" · {_displayMode.CurrentRefreshHz}Hz" : "";
+            string text = $"{_displayMode.Width} × {_displayMode.Height}{hz}";
+            return string.IsNullOrEmpty(panelId) ? text : $"{text} ({panelId})";
+        }
+        return string.IsNullOrWhiteSpace(panelId) ? "sRGB / 硬件伽马曲线" : $"主显示器 ({panelId})";
+    }
+
     private void SetDisplaySyncBusy(bool busy)
     {
         if (busy)
@@ -101,9 +118,7 @@ public sealed partial class DisplayPage : UserControl, IConsoleModuleView
             _ => "标准"
         };
         string modeTitle = d.FactoryCalibrationActive ? "出厂校色 · ICC" : presetCn;
-        string panelSummary = !string.IsNullOrWhiteSpace(st.Capabilities.DisplaySummary)
-            ? st.Capabilities.DisplaySummary
-            : "sRGB / 硬件伽马曲线";
+        string panelSummary = BuildPanelSummary();
         ColorCalibrationCanvas.IsLightTheme = light;
         ColorCalibrationCanvas.SetCalibration(
             modeTitle,
@@ -192,11 +207,19 @@ public sealed partial class DisplayPage : UserControl, IConsoleModuleView
         FlushStripHelper.UpdateSlidingIndicator(PresetStrip, PresetRail, idx, 7, animate);
     }
 
+    private string PanelResolutionFallback(ConsoleFullState st)
+    {
+        // 兜底也只在服务摘要看起来像真实分辨率时才用；空串/占位符统一显示 "—"。
+        string summary = st.Capabilities.DisplaySummary;
+        if (!string.IsNullOrWhiteSpace(summary) && summary.Contains('×') && summary != "—") return summary;
+        return "—";
+    }
+
     private void RenderDisplayControlPanel(ConsoleFullState st, bool light)
     {
         string resPart = _displayMode.Width > 0
             ? $"{_displayMode.Width}×{_displayMode.Height}"
-            : (!string.IsNullOrWhiteSpace(st.Capabilities.DisplaySummary) ? st.Capabilities.DisplaySummary : "—");
+            : PanelResolutionFallback(st);
         string hzPart = _displayMode.CurrentRefreshHz > 0 ? $"{_displayMode.CurrentRefreshHz}Hz" : "";
         DisplayModeMetaText.Text = string.IsNullOrEmpty(hzPart) ? resPart : $"{resPart} · {hzPart}";
 
@@ -483,9 +506,7 @@ public sealed partial class DisplayPage : UserControl, IConsoleModuleView
         GreenGainText.Text = $"{(int)Math.Round(gGain / 1.28)}%";
         BlueGainText.Text = $"{(int)Math.Round(bGain / 1.28)}%";
 
-        string panelSummary = !string.IsNullOrWhiteSpace(_vm.State.Capabilities.DisplaySummary)
-            ? _vm.State.Capabilities.DisplaySummary
-            : "sRGB / 硬件伽马曲线";
+        string panelSummary = BuildPanelSummary();
         ColorCalibrationCanvas.SetCalibration("自定义", panelSummary, kelvin, vibrance, contrast, gamma, rGain, gGain, bGain, featureEnabled: true);
         _sliderCommitter.Schedule();
     }

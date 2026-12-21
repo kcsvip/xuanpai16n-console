@@ -44,6 +44,7 @@ public sealed partial class MainWindow : Window
     private RectInt32 _restoreBounds;
     private RectInt32 _preMinimizeBounds;
     private CancellationTokenSource? _windowBoundsAnimCts;
+    private PrimaryDisplayModeInfo? _primaryDisplayMode;
     private bool _isMinimizedTransitionActive;
     private bool _isMinimizedHidden;
     private bool _isClosingTransitionActive;
@@ -2058,7 +2059,14 @@ public sealed partial class MainWindow : Window
         NavMeta_performance.Text = MainViewModel.GetModeShortTitle(st.Performance.Mode);
         NavMeta_lighting.Text = st.Lighting.PowerOn ? "开启" : "关闭";
 
-        if (!string.IsNullOrWhiteSpace(st.Capabilities.DisplaySummary))
+        // 导航角标必须用交互会话实测的刷新率；服务下发的 DisplaySummary 在 Session 0 下是
+        // 伪模式（1024×768@60Hz），只在 UI 侧读不到时兜底。
+        var primaryMode = _primaryDisplayMode ??= DisplayColorEngine.QueryPrimaryDisplayMode();
+        if (primaryMode.CurrentRefreshHz > 0)
+        {
+            NavMeta_display.Text = $"{primaryMode.CurrentRefreshHz}Hz";
+        }
+        else if (!string.IsNullOrWhiteSpace(st.Capabilities.DisplaySummary))
         {
             int hzIdx = st.Capabilities.DisplaySummary.LastIndexOf("·", StringComparison.Ordinal);
             NavMeta_display.Text = hzIdx >= 0 ? st.Capabilities.DisplaySummary[(hzIdx + 1)..].Trim() : "标准";

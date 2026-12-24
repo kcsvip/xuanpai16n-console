@@ -61,7 +61,7 @@ AIGC:
 原厂自带的笔记本控制软件体积臃肿、启动频繁弹 UAC、后台常驻进程偏多，且很少针对单一机型做深度调校。**玄派16N 控制台**是在 [`XinLinYu/mechrevo-console`](https://github.com/XinLinYu/mechrevo-console)（同方 / Uniwill 公模机型控制台）基础上，**针对玄派 16N（主板代号 `MBAGM5XGOE`）逐项实测落地**的独立发布线：
 
 - **作者 / 维护者**：`Kcs`（GitHub [@kcsvip](https://github.com/kcsvip)）
-- **当前版本**：`v1.1.11`
+- **当前版本**：`v1.1.14`
 - **本机适配状态**：`Verified`（兼容档案 `Profile = MBAGM5XGOE`）
 - **上游同步**：保留 `upstream` 远程，`tools\sync-upstream.ps1` 以 `merge --no-ff` 定期合并上游更新，本地定制与提交历史完整保留，**不使用 rebase 改写历史**
 
@@ -159,7 +159,7 @@ AIGC:
 
 ### 方式一：Windows 安装程序（推荐）
 
-前往 [Releases](https://github.com/kcsvip/xuanpai16n-console/releases/latest) 下载 **`Xuanpai16N-Console-Setup-v1.1.11-x64.exe`** 运行即可：
+前往 [Releases](https://github.com/kcsvip/xuanpai16n-console/releases/latest) 下载 **`Xuanpai16N-Console-Setup-v1.1.14-x64.exe`** 运行即可：
 
 - **内置自动更新**：启动时查询本仓库 `releases/latest`，后台静默下载并完成 **SHA-256 完整性校验**，左上角亮起升级微标一键安装。
 - **智能覆盖安装**：已安装旧版时自动停用旧进程与服务并覆盖升级，完整保留个人偏好、风扇曲线与应用绑定。
@@ -253,6 +253,9 @@ src/
 
 | 版本 | 要点 |
 | :--- | :--- |
+| `v1.1.14` | 修复「显示与色彩」页面把 `1024×768 · 60Hz` 当作真实分辨率显示的问题：界面侧改用 UI 会话实测主显示器模式，服务侧新增交互会话守卫，缓存加载时丢弃非交互会话产出的 `DisplaySummary` / `PanelModel` |
+| `v1.1.13` | 修复安装后控制台无法启动（WinUI `.xbf` 缺失导致 `XamlParseException`，事件日志 `0xc000027b`）；安装流程先禁用 `MechrevoConsoleGuard` 并重建修复基线，避免旧基线回滚造成 exe 与 dll/pri 版本错配 |
+| `v1.1.12` | 新增锁键提示 OSD（CapsLock / NumLock / ScrollLock 切换时墨黑金线浮窗，1.2 秒淡出）及总览页磁贴与设置项；移除程序内 Fn 通用 OSD，避免两类提示互相干扰 |
 | `v1.1.11` | 发布产物统一为 `Xuanpai16N-Console-*` 命名；修复内屏 MUX 状态在部分机型被误判为「未知」的问题 |
 | `v1.1.10` | 独显直连状态显示修正、图标与标题统一为玄派品牌 |
 | `v1.0.x` | 玄派 16N 首轮实机适配：品牌、图标、机型档案与更新源切换 |

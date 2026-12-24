@@ -61,7 +61,7 @@ Instant launch with **zero UAC prompts**, hardware-truth state initialization, c
 Stock laptop utilities are heavy, slow to open, prompt for UAC on every launch and leave several background processes running. **Xuanpai 16N Console** is an independent release line built on top of [`XinLinYu/mechrevo-console`](https://github.com/XinLinYu/mechrevo-console) (a TongFang / Uniwill barebone console), **adapted and verified item by item on the METAPHYUNI Xuanpai 16N (`MBAGM5XGOE`)**.
 
 - **Author / maintainer**: `Kcs` ([@kcsvip](https://github.com/kcsvip))
-- **Current version**: `v1.1.11`
+- **Current version**: `v1.1.14`
 - **Adaptation status on this machine**: `Verified` (compatibility profile `MBAGM5XGOE`)
 - **Upstream sync**: the `upstream` remote is kept and merged periodically through `tools\sync-upstream.ps1` using `merge --no-ff`; local customizations and history are preserved and **rebase is never used**
 
@@ -148,7 +148,7 @@ Stock laptop utilities are heavy, slow to open, prompt for UAC on every launch a
 
 ### Option 1: Windows Installer (Recommended)
 
-Download **`Xuanpai16N-Console-Setup-v1.1.11-x64.exe`** from [Releases](https://github.com/kcsvip/xuanpai16n-console/releases/latest):
+Download **`Xuanpai16N-Console-Setup-v1.1.14-x64.exe`** from [Releases](https://github.com/kcsvip/xuanpai16n-console/releases/latest):
 
 - **Built-in auto-updater**: queries this repository's `releases/latest`, downloads silently in the background, verifies **SHA-256 checksums** and upgrades with one click from the top-left badge.
 - **Smart in-place upgrade**: stops running instances/services and preserves settings, fan curves and game bindings.
@@ -227,6 +227,9 @@ src/
 
 | Version | Highlights |
 | :--- | :--- |
+| `v1.1.14` | Fixed the Display & Color page showing `1024×768 · 60Hz` instead of the real mode: the UI now uses the mode measured in the interactive session, the service skips `EnumDisplaySettingsW` in Session 0, and cached `DisplaySummary` / `PanelModel` from non-interactive sessions are discarded |
+| `v1.1.13` | Fixed the console failing to launch after install (missing WinUI `.xbf` files causing `XamlParseException`, event log `0xc000027b`); the installer now disables `MechrevoConsoleGuard` and rebuilds the repair baseline first to prevent version mismatch |
+| `v1.1.12` | Added lock-key OSD (a dark-and-gold overlay for CapsLock / NumLock / ScrollLock, fading out after 1.2 s) with an overview tile and a settings toggle; removed the generic Fn OSD so the two never overlap |
 | `v1.1.11` | Release assets unified as `Xuanpai16N-Console-*`; fixed internal-panel MUX state being reported as unknown on some machines |
 | `v1.1.10` | Discrete-GPU-only state display fix; branding (icon, title, metadata) unified as Xuanpai |
 | `v1.0.x` | First adaptation pass for the Xuanpai 16N: branding, machine profile and update source |
